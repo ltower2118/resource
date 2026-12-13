@@ -1,0 +1,37 @@
+{
+  "version": "DS-TEST R608",
+  "base": "DS-TEST R607",
+  "scope": "First safe extraction of layout-editor text selection/bookmark helper",
+  "moved_component": "Text selection offset bookmark engine (v12Offsets, v12Remember, v12Range, v12Bookmark state)",
+  "new_module": "admin-layout-selection-R608.js",
+  "public_api": [
+    "DSLayoutSelectionR608.remember()",
+    "DSLayoutSelectionR608.range()",
+    "DSLayoutSelectionR608.clear()",
+    "DSLayoutSelectionR608.has()"
+  ],
+  "preserved": [
+    "LCD preview rendering",
+    "clock/date drag positioning",
+    "message editing and formatting commands",
+    "readForm/fill wrapper sequence",
+    "server save/load requests",
+    "R605/R606/R607 dependency modules"
+  ],
+  "validation": {
+    "inline_javascript_blocks": "154 parsed by Node --check",
+    "external_javascript_modules": "5 parsed by Node --check",
+    "css_blocks": 190,
+    "css_parse_errors": 0,
+    "actual_dom_ids": 679,
+    "duplicate_dom_ids": 0,
+    "browser_selection_test": "Passed in headless Chromium: selection offsets restored after toolbar focus; clear() resets bookmark",
+    "zip_integrity": "Passed"
+  },
+  "not_verified": [
+    "Live Apps Script save/load",
+    "Physical LCD output",
+    "Full end-to-end interaction with the production server"
+  ],
+  "note": "The entire layout editor was not moved because its other functions share closure state, preview and persistence callbacks. This release separates only the self-contained selection bookmark engine; wider extraction requires an explicit dependency facade and incremental regression tests."
+}

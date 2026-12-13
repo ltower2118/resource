@@ -4,7 +4,7 @@ function record(kind,msg){const text=String(msg||'상세 정보 없음').slice(0
 window.addEventListener('error',e=>{if(e.target===window){record('JS 실행 오류',e.message||'스크립트 실행 오류');return;}const t=e.target;if(t?.tagName==='SCRIPT'&&/\/(?:config|shared)\.js(?:[?#]|$)/i.test(t.src||''))record('필수 스크립트 로딩 실패',/config\.js/i.test(t.src)?'config.js':'shared.js');},true);
 window.addEventListener('unhandledrejection',e=>record('처리되지 않은 실행 오류',e.reason?.message||e.reason));
 window.R574Errors=Object.freeze({rows:()=>rows.slice()});})();
-</script><script id="r572-common-reservation-core">(function(){'use strict';const days=k=>k==='all'?[0,1,2,3,4,5,6]:k==='weekday'?[1,2,3,4,5]:[0,6];window.R572Reservation=Object.freeze({days});})();</script><script id="r551-interaction-core" src="admin-modal-ui-R606.js?v=R606"></script><script id="r606-common-actions" src="admin-common-ui-R606.js?v=R606"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R607</title><script id="r486-cache">(function(){
+</script><script id="r572-common-reservation-core">(function(){'use strict';const days=k=>k==='all'?[0,1,2,3,4,5,6]:k==='weekday'?[1,2,3,4,5]:[0,6];window.R572Reservation=Object.freeze({days});})();</script><script id="r551-interaction-core" src="admin-modal-ui-R606.js?v=R606"></script><script id="r606-common-actions" src="admin-common-ui-R606.js?v=R606"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R608</title><script id="r486-cache">(function(){
  const entries=new Map();let epoch=0;const copy=v=>JSON.parse(JSON.stringify(v));
  window.r486Cache={epoch:()=>epoch,invalidate(){epoch++;entries.clear();},
  async read(key,ttl,request,valid,force=false){let e=entries.get(key);if(!force&&e?.value&&Date.now()-e.at<ttl)return copy(e.value);if(!force&&e?.flight)return copy(await e.flight);const g=epoch;e={};entries.set(key,e);e.flight=Promise.resolve().then(request).then(v=>{if(epoch===g&&entries.get(key)===e&&valid(v)){e.value=copy(v);e.at=Date.now();}return v;}).finally(()=>{e.flight=null;if(!e.value&&entries.get(key)===e)entries.delete(key);});return copy(await e.flight);},
@@ -1606,7 +1606,7 @@ html body #v51uTabbed #r468Players .r591-extra{margin-top:5px!important;font-siz
 }
 </style>
 </head><body><div id="r590TestBanner" style="position:sticky;top:0;z-index:9999;background:#fff3cd;color:#513b00;text-align:center;padding:8px;font-weight:700;border-bottom:1px solid #f1d37a">TEST · 운영 ds와 분리</div>
-  <main class="wrap"><h1>디스플레이 시계 관리자 <span id="r411VersionBadge" role="status" aria-label="테스트 관리자 버전 R606">DS-TEST · R607</span></h1><p>상단 화면을 선택하고 수정한 뒤 저장하세요.</p>
+  <main class="wrap"><h1>디스플레이 시계 관리자 <span id="r411VersionBadge" role="status" aria-label="테스트 관리자 버전 R606">DS-TEST · R608</span></h1><p>상단 화면을 선택하고 수정한 뒤 저장하세요.</p>
 <section id="v51oConsole" aria-label="모바일 관리 콘솔">
  <div class="o-top"><div class="o-brand"><span class="r590-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><div class="o-title">Lobby Display</div><div class="o-subtitle">관리 콘솔 · R606</div></div><div class="o-actions"><span class="o-env">TEST</span><button type="button" class="o-settings-link" data-v51o-view="system" aria-pressed="false" title="설정 및 진단"><span class="o-gear" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>설정·진단</span></button></div></div>
  
@@ -1875,7 +1875,7 @@ function fill(c){
 function message(s,kind=''){const el=$('status');el.textContent=s;el.className=kind}
 function preview(){const c=readForm(),p=nowParts(),t=$('pvTime'),d=$('pvDate');window.r404RenderClockColon(t,fmtTime(c,p),!String(c.timeFormat||'24s').endsWith('s'));d.textContent=window.r401DateText(c.dateFormat,p,()=>fmtDate(c,p));t.style.display=c.showTime?'block':'none';d.style.display=c.showDate?'block':'none';t.style.color=c.timeColor;d.style.color=c.dateColor;t.style.fontFamily=fontValue(c.timeFont||'Malgun Gothic');d.style.fontFamily=fontValue(c.dateFont||'Malgun Gothic');t.style.fontWeight=c.timeBold?'800':'400';d.style.fontWeight=c.dateBold?'800':'400';t.style.fontSize=Math.max(24,Math.min(600,Number(c.timeSize)||112))+'px';d.style.fontSize=Math.max(16,Math.min(600,Number(c.dateSize)||34))+'px';d.style.top='auto';d.style.bottom='auto';d.style.left='auto';d.style.right='auto';d.style.transform='none';
 if(c.datePosition==='center'){d.style.top='68%';d.style.left='50%';d.style.transform='translate(-50%,-50%)'}else{d.style[c.datePosition.includes('top')?'top':'bottom']='4%';d.style[c.datePosition.includes('right')?'right':'left']='3%'}
-const msg=$('pvMessage');const html=messageMarkup(c)||escapeMessage('표시할 문자를 입력하세요.');if(html!==lastPreviewMarkup && !msg.contains(document.activeElement) && !(visualTarget==='message'&&v12Bookmark)){msg.innerHTML='<div class="message-content">'+html+'</div>';lastPreviewMarkup=html}msg.style.textAlign=messageAlignment(c);msg.style.width='100%';msg.style.fontSize=Math.max(24,Math.min(240,Number(c.messageSize)||100))+'px';msg.style.color=c.messageColor||'#ffdd55';msg.style.backgroundColor=c.messageBackground||'#101827';if(typeof v51ePreviewMessageBg==='function')v51ePreviewMessageBg();msg.style.fontFamily=fontValue(c.messageFont);msg.classList.toggle('active',visualTarget==='message');const ed=$('messageEditor');ed.style.color=c.messageColor;ed.style.backgroundColor=c.messageBackground;ed.style.fontFamily=fontValue(c.messageFont);ed.style.textAlign=messageAlignment(c);ed.style.fontSize='20px';ed.style.setProperty('--editor-scale',String(20/Math.max(24,Number(c.messageSize)||100))); document.querySelectorAll('[data-align]').forEach(b=>b.style.outline=b.dataset.align===messageAlignment(c)?'2px solid #18317a':'none');$('previewMode').textContent=visualTarget==='message'?'문자 화면':'시계 화면';positionPreviewObjects(c);$('pvShade').style.opacity=Number(c.overlay)/100;$('pvBg').style.backgroundColor=c.clockBackgroundColor||'#17283b';$('pvBg').style.backgroundImage=c.clockBackgroundMode==='color'?'none':'url("'+encodeURI(c.background)+'")';$('pvShade').style.opacity=c.clockBackgroundMode==='color'?0:Number(c.overlay)/100;window.__r417Admin?.syncPreview(c);scalePreview()}
+const msg=$('pvMessage');const html=messageMarkup(c)||escapeMessage('표시할 문자를 입력하세요.');if(html!==lastPreviewMarkup && !msg.contains(document.activeElement) && !(visualTarget==='message'&&window.DSLayoutSelectionR608?.has())){msg.innerHTML='<div class="message-content">'+html+'</div>';lastPreviewMarkup=html}msg.style.textAlign=messageAlignment(c);msg.style.width='100%';msg.style.fontSize=Math.max(24,Math.min(240,Number(c.messageSize)||100))+'px';msg.style.color=c.messageColor||'#ffdd55';msg.style.backgroundColor=c.messageBackground||'#101827';if(typeof v51ePreviewMessageBg==='function')v51ePreviewMessageBg();msg.style.fontFamily=fontValue(c.messageFont);msg.classList.toggle('active',visualTarget==='message');const ed=$('messageEditor');ed.style.color=c.messageColor;ed.style.backgroundColor=c.messageBackground;ed.style.fontFamily=fontValue(c.messageFont);ed.style.textAlign=messageAlignment(c);ed.style.fontSize='20px';ed.style.setProperty('--editor-scale',String(20/Math.max(24,Number(c.messageSize)||100))); document.querySelectorAll('[data-align]').forEach(b=>b.style.outline=b.dataset.align===messageAlignment(c)?'2px solid #18317a':'none');$('previewMode').textContent=visualTarget==='message'?'문자 화면':'시계 화면';positionPreviewObjects(c);$('pvShade').style.opacity=Number(c.overlay)/100;$('pvBg').style.backgroundColor=c.clockBackgroundColor||'#17283b';$('pvBg').style.backgroundImage=c.clockBackgroundMode==='color'?'none':'url("'+encodeURI(c.background)+'")';$('pvShade').style.opacity=c.clockBackgroundMode==='color'?0:Number(c.overlay)/100;window.__r417Admin?.syncPreview(c);scalePreview()}
 function scalePreview(){const w=$('preview').clientWidth; if(w>0)$('previewStage').style.transform='scale('+(w/1920)+')'}
 window.addEventListener('resize',scalePreview);
 if('ResizeObserver' in window)new ResizeObserver(scalePreview).observe($('preview'));
@@ -2406,28 +2406,9 @@ function v10ApplyStyle(prop,value){
 // Do not let toolbar buttons steal selection on desktop. Mobile uses saved range.
 document.querySelectorAll('#visualTools button').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
 
-// V12: remember text offsets instead of DOM Range. Toolbar focus cannot invalidate these.
-let v12Bookmark=null;
-function v12Offsets(root,range){
- const a=range.cloneRange(),b=range.cloneRange();a.selectNodeContents(root);a.setEnd(range.startContainer,range.startOffset);b.selectNodeContents(root);b.setEnd(range.endContainer,range.endOffset);
- return {start:a.toString().length,end:b.toString().length};
-}
-function v12Remember(){
- const root=v10Content(),sel=window.getSelection();
- if(!root||!sel||!sel.rangeCount||sel.isCollapsed)return;
- const r=sel.getRangeAt(0);if(root.contains(r.commonAncestorContainer))v12Bookmark=v12Offsets(root,r);
-}
-function v12Range(){
- const root=v10Content();if(!root||!v12Bookmark||v12Bookmark.end<=v12Bookmark.start)return null;
- const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node,at=0,start=null,end=null;
- while(node=walker.nextNode()){
-  const n=node.textContent.length;
-  if(!start&&v12Bookmark.start<=at+n)start={node,offset:Math.max(0,v12Bookmark.start-at)};
-  if(v12Bookmark.end<=at+n){end={node,offset:Math.max(0,v12Bookmark.end-at)};break}at+=n;
- }
- if(!start||!end)return null;
- const r=document.createRange();r.setStart(start.node,start.offset);r.setEnd(end.node,end.offset);return r;
-}
+// R608: selection/bookmark engine is provided by the external layout module.
+function v12Remember(){return window.DSLayoutSelectionR608?.remember();}
+function v12Range(){return window.DSLayoutSelectionR608?.range()||null;}
 function v12ApplyStyle(prop,value){
  v12Remember();const root=v10Content(),r=v12Range();
  if(!root||!r){message('먼저 화면에서 글자를 드래그하거나 길게 눌러 선택하세요.','error');return false}
@@ -2440,7 +2421,7 @@ function v12ApplyStyle(prop,value){
  }catch(e){message('서식 적용 실패: '+e.message,'error');return false}
 }
 const v12OldSelect=selectVisual;
-selectVisual=function(type){if(type!=='message')v12Bookmark=null;v12OldSelect(type)};
+selectVisual=function(type){if(type!=='message')window.DSLayoutSelectionR608?.clear();v12OldSelect(type)};
 document.addEventListener('selectionchange',()=>{if(visualTarget==='message')v12Remember()});
 $('pvMessage').addEventListener('pointerup',v12Remember);
 $('pvMessage').addEventListener('keyup',v12Remember);
@@ -3547,7 +3528,8 @@ function v51UpdatePreviewScene(page,code,isDay,c){
  function update(){document.getElementById('v51StaticBackgroundOptions').hidden=checkbox.checked;unsavedChanges=true;try{v39WeatherDirty=true}catch(_){};if(window.wx49PreviewRefresh)window.wx49PreviewRefresh();if(!document.getElementById('previewModal').hidden&&typeof sendPreview==='function')sendPreview();}
  checkbox.addEventListener('change',update);
 })();
-</script><script>
+</script>
+<script id="r608-layout-selection" src="admin-layout-selection-R608.js?v=R608"></script><script>
 // V51F: isolated message-page background settings (not clock/weather).
 function v51ePreviewMessageBg(){
  const el=document.getElementById('pvMessage');if(!el)return;
