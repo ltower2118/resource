@@ -1,0 +1,106 @@
+{
+  "version": "R610",
+  "base": "R609",
+  "new_modules": 5,
+  "new_module_files": [
+    "admin-image-manager-R610.js",
+    "admin-video-picker-R610.js",
+    "admin-weather-preview-R610.js",
+    "admin-weather-status-R610.js",
+    "admin-weather-diagnostic-R610.js"
+  ],
+  "original_inline_script_blocks": 147,
+  "css_blocks": 190,
+  "html_id_count": 679,
+  "duplicate_ids": {},
+  "external_script_references": [
+    "admin-reservation-core-R609.js?v=R609",
+    "admin-modal-ui-R606.js?v=R606",
+    "admin-common-ui-R606.js?v=R606",
+    "config.js?v=V52Y-20261108",
+    "shared.js?v=R593",
+    "admin-layout-selection-R608.js?v=R608",
+    "admin-image-manager-R610.js?v=R610",
+    "admin-weather-preview-R610.js?v=R610",
+    "admin-weather-status-R610.js?v=R610",
+    "admin-weather-diagnostic-R610.js?v=R610",
+    "admin-video-picker-R610.js?v=R610",
+    "admin-save-state-R607.js?v=R607",
+    "admin-reservation-ui-R609.js?v=R609",
+    "admin-confirm-ui-R606.js?v=R606"
+  ],
+  "missing_module_references": [],
+  "checks": [
+    {
+      "name": "Original script body preserved: r322ImageManagerRuntime",
+      "passed": true
+    },
+    {
+      "name": "Original script body preserved: r353-weather-preview-link-fix",
+      "passed": true
+    },
+    {
+      "name": "Original script body preserved: r354-weather-only-admin-status",
+      "passed": true
+    },
+    {
+      "name": "Original script body preserved: r358-weather-preview-diagnostic",
+      "passed": true
+    },
+    {
+      "name": "Original script body preserved: r420-video-picker-runtime",
+      "passed": true
+    },
+    {
+      "name": "External script retained in original location: r322ImageManagerRuntime",
+      "passed": true
+    },
+    {
+      "name": "External script retained in original location: r353-weather-preview-link-fix",
+      "passed": true
+    },
+    {
+      "name": "External script retained in original location: r354-weather-only-admin-status",
+      "passed": true
+    },
+    {
+      "name": "External script retained in original location: r358-weather-preview-diagnostic",
+      "passed": true
+    },
+    {
+      "name": "External script retained in original location: r420-video-picker-runtime",
+      "passed": true
+    },
+    {
+      "name": "All versioned module references exist in package",
+      "passed": true
+    },
+    {
+      "name": "Inline JavaScript syntax (147 blocks)",
+      "passed": true
+    },
+    {
+      "name": "External JavaScript syntax (12 files)",
+      "passed": true
+    },
+    {
+      "name": "HTML parser structure and unique IDs",
+      "passed": true
+    },
+    {
+      "name": "CSS parser (190 blocks)",
+      "passed": true
+    },
+    {
+      "name": "Moved module tags preserve relative document order",
+      "passed": true
+    }
+  ],
+  "javascript_errors": [],
+  "css_errors": [],
+  "limitations": [
+    "No live Apps Script server transaction was performed.",
+    "No physical LCD/browser kiosk playback test was performed.",
+    "Weather API request and media playback engines were intentionally left unchanged."
+  ]
+}
