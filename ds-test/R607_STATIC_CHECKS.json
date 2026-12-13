@@ -1,0 +1,21 @@
+{
+  "version": "R607",
+  "source": "R606",
+  "inline_script_count": 154,
+  "external_scripts": [
+    "admin-modal-ui-R606.js?v=R606",
+    "admin-common-ui-R606.js?v=R606",
+    "config.js?v=V52Y-20261108",
+    "shared.js?v=R593",
+    "admin-save-state-R607.js?v=R607",
+    "admin-confirm-ui-R606.js?v=R606"
+  ],
+  "style_block_count": 190,
+  "html_id_count": 678,
+  "duplicate_id_count": 0,
+  "css_errors": 0,
+  "module_size": 938,
+  "admin_size": 1937327,
+  "original_adapter_sha256": "059e91ebeae29db0e493d30d96c2d950fe44144c0ee691250d854c8a6ba28e17",
+  "new_module_sha256": "e8a5262ad93c5c71c28448ca329089e9dcd1d156b75212badb71200e3478e969"
+}
