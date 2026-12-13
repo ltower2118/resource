@@ -4,7 +4,7 @@ function record(kind,msg){const text=String(msg||'상세 정보 없음').slice(0
 window.addEventListener('error',e=>{if(e.target===window){record('JS 실행 오류',e.message||'스크립트 실행 오류');return;}const t=e.target;if(t?.tagName==='SCRIPT'&&/\/(?:config|shared)\.js(?:[?#]|$)/i.test(t.src||''))record('필수 스크립트 로딩 실패',/config\.js/i.test(t.src)?'config.js':'shared.js');},true);
 window.addEventListener('unhandledrejection',e=>record('처리되지 않은 실행 오류',e.reason?.message||e.reason));
 window.R574Errors=Object.freeze({rows:()=>rows.slice()});})();
-</script><script id="r572-common-reservation-core">(function(){'use strict';const days=k=>k==='all'?[0,1,2,3,4,5,6]:k==='weekday'?[1,2,3,4,5]:[0,6];window.R572Reservation=Object.freeze({days});})();</script><script id="r551-interaction-core" src="admin-common-ui-R605.js?v=R605"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R605</title><script id="r486-cache">(function(){
+</script><script id="r572-common-reservation-core">(function(){'use strict';const days=k=>k==='all'?[0,1,2,3,4,5,6]:k==='weekday'?[1,2,3,4,5]:[0,6];window.R572Reservation=Object.freeze({days});})();</script><script id="r551-interaction-core" src="admin-modal-ui-R606.js?v=R606"></script><script id="r606-common-actions" src="admin-common-ui-R606.js?v=R606"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R606</title><script id="r486-cache">(function(){
  const entries=new Map();let epoch=0;const copy=v=>JSON.parse(JSON.stringify(v));
  window.r486Cache={epoch:()=>epoch,invalidate(){epoch++;entries.clear();},
  async read(key,ttl,request,valid,force=false){let e=entries.get(key);if(!force&&e?.value&&Date.now()-e.at<ttl)return copy(e.value);if(!force&&e?.flight)return copy(await e.flight);const g=epoch;e={};entries.set(key,e);e.flight=Promise.resolve().then(request).then(v=>{if(epoch===g&&entries.get(key)===e&&valid(v)){e.value=copy(v);e.at=Date.now();}return v;}).finally(()=>{e.flight=null;if(!e.value&&entries.get(key)===e)entries.delete(key);});return copy(await e.flight);},
@@ -1606,9 +1606,9 @@ html body #v51uTabbed #r468Players .r591-extra{margin-top:5px!important;font-siz
 }
 </style>
 </head><body><div id="r590TestBanner" style="position:sticky;top:0;z-index:9999;background:#fff3cd;color:#513b00;text-align:center;padding:8px;font-weight:700;border-bottom:1px solid #f1d37a">TEST · 운영 ds와 분리</div>
-  <main class="wrap"><h1>디스플레이 시계 관리자 <span id="r411VersionBadge" role="status" aria-label="테스트 관리자 버전 R605">DS-TEST · R605</span></h1><p>상단 화면을 선택하고 수정한 뒤 저장하세요.</p>
+  <main class="wrap"><h1>디스플레이 시계 관리자 <span id="r411VersionBadge" role="status" aria-label="테스트 관리자 버전 R606">DS-TEST · R606</span></h1><p>상단 화면을 선택하고 수정한 뒤 저장하세요.</p>
 <section id="v51oConsole" aria-label="모바일 관리 콘솔">
- <div class="o-top"><div class="o-brand"><span class="r590-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><div class="o-title">Lobby Display</div><div class="o-subtitle">관리 콘솔 · R605</div></div><div class="o-actions"><span class="o-env">TEST</span><button type="button" class="o-settings-link" data-v51o-view="system" aria-pressed="false" title="설정 및 진단"><span class="o-gear" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>설정·진단</span></button></div></div>
+ <div class="o-top"><div class="o-brand"><span class="r590-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><div class="o-title">Lobby Display</div><div class="o-subtitle">관리 콘솔 · R606</div></div><div class="o-actions"><span class="o-env">TEST</span><button type="button" class="o-settings-link" data-v51o-view="system" aria-pressed="false" title="설정 및 진단"><span class="o-gear" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>설정·진단</span></button></div></div>
  
  <nav class="o-nav" aria-label="관리 메뉴">
   <button type="button" data-v51o-view="player" aria-pressed="false"><span class="o-symbol" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><span>디스플레이</span></button>
@@ -15390,25 +15390,7 @@ html body #r5952Confirm #r5952Accept{background:#21833c!important;border:1px sol
 html body #r5952Confirm button:focus-visible{outline:2px solid #315b88!important;outline-offset:2px!important;}
 @media(max-width:360px){html body dialog#r5952Confirm{}}
 </style>
-<script id="r5952-confirm-core">
-(function(){'use strict';let pending=false;
- function ask(options){
-  if(pending)return Promise.resolve(false);
-  const d=document.createElement('dialog');d.id='r5952Confirm';d.setAttribute('aria-labelledby','r5952Title');d.setAttribute('aria-describedby','r5952Message r5952Note');
-  d.innerHTML='<h2 id="r5952Title"></h2><p id="r5952Message"></p><dl></dl><p id="r5952Note"></p><div class="r5952-actions"><button type="button" id="r5952Cancel">취소</button><button type="button" id="r5952Accept">적용</button></div>';
-  const q=x=>d.querySelector(x);q('#r5952Title').textContent=options.title;q('#r5952Message').textContent=options.message;q('#r5952Note').textContent=options.note||'';q('#r5952Accept').textContent=options.acceptLabel||'적용';d.dataset.action=options.action==='save'?'save':'apply';
-  for(const [key,value] of options.rows||[]){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=value;q('dl').append(dt,dd);}
-  const prior=document.activeElement;pending=true;document.body.append(d);
-  return new Promise(resolve=>{let done=false;
-   function finish(yes){if(done)return;done=true;pending=false;if(d.open)d.close();d.remove();window.R551UI?.sync();if(prior?.isConnected)try{prior.focus({preventScroll:true});}catch(_){}resolve(yes===true);}
-   q('#r5952Cancel').onclick=()=>finish(false);q('#r5952Accept').onclick=()=>finish(true);
-   d.addEventListener('cancel',e=>{e.preventDefault();finish(false);});d.addEventListener('close',()=>finish(false));
-   try{d.showModal();window.R551UI?.opened(d,prior,{dirty:false,close:()=>finish(false)});q('#r5952Cancel').focus({preventScroll:true});}catch(_){finish(false);}
-  });
- }
- window.R5952Confirm=Object.freeze({ask});
-})();
-</script>
+<script id="r5952-confirm-core" src="admin-confirm-ui-R606.js?v=R606"></script>
 
 <style id="r5953-ui-typography">
 /* Admin controls only. Keep configured LCD fonts, sizes, weights and coordinates unchanged. */
@@ -15765,13 +15747,13 @@ html body.v51o-view-system #r589SystemBack:focus-visible{
 </style>
 
 <script id="r604-module-registry">
-/* R605: non-invasive module map for safe incremental refactoring.
+/* R606: module map for the split modal, actions and confirmation modules.
    This registry only reports the presence of existing source blocks and public APIs.
    It does not execute, replace, wrap, or change any existing feature function. */
 (function(){
   'use strict';
   const groups = [
-    {id:'core',label:'공통 기반',scripts:['r574-error-observer','r551-interaction-core','r468-context','r486-cache'],apis:['R574Errors','R551UI','r468Context','r486Cache']},
+    {id:'core',label:'공통 기반',scripts:['r574-error-observer','r551-interaction-core','r606-common-actions','r468-context','r486-cache'],apis:['R574Errors','R551ModalUI','R551UI','r468Context','r486Cache']},
     {id:'player',label:'플레이어 연결·관리',scripts:['r468-player-admin','r469-launcher','v51oMobileConsoleLogic','v51uConnectedTabsLogic'],apis:['r468Context','r468Ensure','r469Launcher','r468MainURL']},
     {id:'layout',label:'레이아웃·편집',scripts:['r396-shared-layout-runtime','r425-layout-runtime','r432-workflow','r434-ui','r438-preview-runtime','r440-element-inspector'],apis:['r432Workflow','r434AdminQA','r438Preview','r440SelectElement']},
     {id:'schedule',label:'스케줄·예약',scripts:['v55xR93Schedule','r426-playback-runtime','r434-ui','r566-calendar','r572-reservation-ui'],apis:['R572Reservation','v55xR93ScheduleState','r434AdminQA']},
@@ -15779,7 +15761,7 @@ html body.v51o-view-system #r589SystemBack:focus-visible{
     {id:'media',label:'이미지·동영상',scripts:['r322ImageManagerRuntime','r419-video-surface-engine','r420-video-picker-runtime','r5925-message-video-admin'],apis:['r324OpenImageManager','r419CreateVideoSurface','r5925OpenVideoPicker']},
     {id:'weather',label:'날씨 화면',scripts:['v51xWeatherLayouts','r353-weather-preview-link-fix','r390-mini-weather-clock-admin','r391-pc-weather-mini-time-date'],apis:['v51WeatherPreviewData','r390MiniWeather','r391PcMiniWeather']},
     {id:'clock',label:'시계·날짜 표시',scripts:['r370-analog-clock-runtime','r388-time-badge-admin','r389-unified-time-date-admin','r185ClockRuntime'],apis:['r370ClockDraw','r388TimeUI','r401DateText','r185Refresh']},
-    {id:'common-ui',label:'공통 UI·확인창',scripts:['r551-interaction-core','r5952-confirm-core','r558-control-ui','r410ui-cards-motion-runtime'],apis:['R551UI','R5952Confirm']},
+    {id:'common-ui',label:'공통 UI·확인창',scripts:['r551-interaction-core','r606-common-actions','r5952-confirm-core','r558-control-ui','r410ui-cards-motion-runtime'],apis:['R551ModalUI','R551UI','R5952Confirm']},
     {id:'diagnostics',label:'진단·오류 안내',scripts:['r574-error-observer','r116WeatherDiagnosticsScript','v55x-r3-admin-weather-sync','r358-weather-preview-diagnostic'],apis:['R574Errors','v55nWeatherDiagnostic','r354WeatherAdminStatus','r358WeatherPreviewImageStatus']}
   ];
   const resolve = path => path.split('.').reduce((v,k)=>v==null?undefined:v[k],window);
@@ -15791,7 +15773,7 @@ html body.v51o-view-system #r589SystemBack:focus-visible{
     });
   }
   Object.defineProperty(window,'r604Modules',{value:Object.freeze({
-    version:'R605',
+    version:'R606',
     groups:Object.freeze(groups.map(g=>Object.freeze({...g,scripts:Object.freeze(g.scripts.slice()),apis:Object.freeze(g.apis.slice())}))),
     inspect
   }),writable:false,configurable:false,enumerable:false});
