@@ -15743,4 +15743,15 @@ html body #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view]:focus-visible{
 }
 </style>
 
+
+<style id="r601-preview-modal-close-only">
+/* R601: saved-layout fullscreen preview exposes only the close action.
+   Clock/text/weather switching remains available in the editor, not in this preview. */
+#previewModal .preview-modal-bar #previewModalClock,
+#previewModal .preview-modal-bar #previewModalText,
+#previewModal .preview-modal-bar #previewModalWeather{display:none!important;}
+#previewModal .preview-modal-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+#previewModal .preview-modal-bar strong{margin-right:auto;}
+#previewModal .preview-modal-bar #previewModalClose{margin-left:auto;flex:0 0 auto;}
+</style>
 </body></html>
