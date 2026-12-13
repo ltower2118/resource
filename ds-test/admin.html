@@ -4,7 +4,7 @@ function record(kind,msg){const text=String(msg||'상세 정보 없음').slice(0
 window.addEventListener('error',e=>{if(e.target===window){record('JS 실행 오류',e.message||'스크립트 실행 오류');return;}const t=e.target;if(t?.tagName==='SCRIPT'&&/\/(?:config|shared)\.js(?:[?#]|$)/i.test(t.src||''))record('필수 스크립트 로딩 실패',/config\.js/i.test(t.src)?'config.js':'shared.js');},true);
 window.addEventListener('unhandledrejection',e=>record('처리되지 않은 실행 오류',e.reason?.message||e.reason));
 window.R574Errors=Object.freeze({rows:()=>rows.slice()});})();
-</script><script id="r609-reservation-core" src="admin-reservation-core-R609.js?v=R609"></script><script id="r551-interaction-core" src="admin-modal-ui-R606.js?v=R606"></script><script id="r606-common-actions" src="admin-common-ui-R606.js?v=R606"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R609</title><script id="r486-cache">(function(){
+</script><script id="r609-reservation-core" src="admin-reservation-core-R609.js?v=R609"></script><script id="r551-interaction-core" src="admin-modal-ui-R606.js?v=R606"></script><script id="r606-common-actions" src="admin-common-ui-R606.js?v=R606"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R612</title><script id="r486-cache">(function(){
  const entries=new Map();let epoch=0;const copy=v=>JSON.parse(JSON.stringify(v));
  window.r486Cache={epoch:()=>epoch,invalidate(){epoch++;entries.clear();},
  async read(key,ttl,request,valid,force=false){let e=entries.get(key);if(!force&&e?.value&&Date.now()-e.at<ttl)return copy(e.value);if(!force&&e?.flight)return copy(await e.flight);const g=epoch;e={};entries.set(key,e);e.flight=Promise.resolve().then(request).then(v=>{if(epoch===g&&entries.get(key)===e&&valid(v)){e.value=copy(v);e.at=Date.now();}return v;}).finally(()=>{e.flight=null;if(!e.value&&entries.get(key)===e)entries.delete(key);});return copy(await e.flight);},
@@ -15404,23 +15404,23 @@ html body.v51o-view-system #r589SystemBack:focus-visible{
 </style>
 
 <script id="r604-module-registry">
-/* R609: module map for shared UI, save-state, layout-selection and reservation modules.
+/* R612: integrated module registry for shared UI, save-state, layout, schedule, weather and media modules.
    This registry only reports the presence of existing source blocks and public APIs.
    It does not execute, replace, wrap, or change any existing feature function. */
 (function(){
   'use strict';
   const groups = [
-    {id:'core',label:'공통 기반',scripts:['r574-error-observer','r551-interaction-core','r606-common-actions','r468-context','r486-cache'],apis:['R574Errors','R551ModalUI','R551UI','r468Context','r486Cache']},
+    {id:'core',label:'공통 기반',scripts:['r574-error-observer','r551-interaction-core','r606-common-actions','r468-context','r486-cache','r5952-confirm-core'],apis:['R574Errors','R551ModalUI','R551UI','R5952Confirm','r468Context','r486Cache']},
     {id:'player',label:'플레이어 연결·관리',scripts:['r468-player-admin','r469-launcher','v51oMobileConsoleLogic','v51uConnectedTabsLogic'],apis:['r468Context','r468Ensure','r469Launcher','r468MainURL']},
-    {id:'layout',label:'레이아웃·편집',scripts:['r396-shared-layout-runtime','r425-layout-runtime','r432-workflow','r434-ui','r438-preview-runtime','r440-element-inspector'],apis:['r432Workflow','r434AdminQA','r438Preview','r440SelectElement']},
+    {id:'layout',label:'레이아웃·편집',scripts:['r396-shared-layout-runtime','r425-layout-runtime','r432-workflow','r434-ui','r438-preview-runtime','r440-element-inspector','r608-layout-selection'],apis:['r432Workflow','r434AdminQA','r438Preview','r440SelectElement','DSLayoutSelectionR608']},
     {id:'schedule',label:'스케줄·예약',scripts:['r609-reservation-core','v55xR93Schedule','r426-playback-runtime','r434-ui','r566-calendar','r572-reservation-ui'],apis:['R572Reservation','v55xR93ScheduleState','r434AdminQA']},
     {id:'ticker',label:'뉴스·스크롤 자막',scripts:['r372-common-news-plan','r400-continuous-ticker-engine','r371-news-ticker-admin-runtime'],apis:['r400TickerMarquee','r371TickerRefresh','r372TickerAdminState']},
     {id:'media',label:'이미지·동영상',scripts:['r322ImageManagerRuntime','r419-video-surface-engine','r420-video-picker-runtime','r5925-message-video-admin'],apis:['r324OpenImageManager','r419CreateVideoSurface','r5925OpenVideoPicker']},
-    {id:'weather',label:'날씨 화면',scripts:['v51xWeatherLayouts','r353-weather-preview-link-fix','r390-mini-weather-clock-admin','r391-pc-weather-mini-time-date'],apis:['v51WeatherPreviewData','r390MiniWeather','r391PcMiniWeather']},
+    {id:'weather',label:'날씨 화면',scripts:['v51xWeatherLayouts','r353-weather-preview-link-fix','r354-weather-only-admin-status','r358-weather-preview-diagnostic','r390-mini-weather-clock-admin','r391-pc-weather-mini-time-date'],apis:['v51WeatherPreviewData','r353WeatherState','v55xR3SyncWeatherPreview','wx49PreviewRefresh','r354WeatherAdminStatus','v55nWeatherDiagnostic','r358WeatherPreviewImageStatus','r390MiniWeather','r391PcMiniWeather']},
     {id:'clock',label:'시계·날짜 표시',scripts:['r370-analog-clock-runtime','r388-time-badge-admin','r389-unified-time-date-admin','r185ClockRuntime'],apis:['r370ClockDraw','r388TimeUI','r401DateText','r185Refresh']},
     {id:'common-ui',label:'공통 UI·확인창',scripts:['r551-interaction-core','r606-common-actions','r5952-confirm-core','r558-control-ui','r410ui-cards-motion-runtime'],apis:['R551ModalUI','R551UI','R5952Confirm']},
     {id:'save-state',label:'기본 설정 저장 상태',scripts:['r551-base-action-adapters'],apis:['R607SaveState','R551UI.run','R551UI.pending']},
-    {id:'diagnostics',label:'진단·오류 안내',scripts:['r574-error-observer','r116WeatherDiagnosticsScript','v55x-r3-admin-weather-sync','r358-weather-preview-diagnostic'],apis:['R574Errors','v55nWeatherDiagnostic','r354WeatherAdminStatus','r358WeatherPreviewImageStatus']}
+    {id:'diagnostics',label:'진단·오류 안내',scripts:['r574-error-observer','r116WeatherDiagnosticsScript','v55x-r3-admin-weather-sync','r358-weather-preview-diagnostic','r354-weather-only-admin-status'],apis:['R574Errors','v55nWeatherDiagnostic','r354WeatherAdminStatus','r358WeatherPreviewImageStatus']}
   ];
   const resolve = path => path.split('.').reduce((v,k)=>v==null?undefined:v[k],window);
   function inspect(){
@@ -15431,7 +15431,7 @@ html body.v51o-view-system #r589SystemBack:focus-visible{
     });
   }
   Object.defineProperty(window,'r604Modules',{value:Object.freeze({
-    version:'R609',
+    version:'R612',
     groups:Object.freeze(groups.map(g=>Object.freeze({...g,scripts:Object.freeze(g.scripts.slice()),apis:Object.freeze(g.apis.slice())}))),
     inspect
   }),writable:false,configurable:false,enumerable:false});
