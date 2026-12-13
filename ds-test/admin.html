@@ -15642,4 +15642,105 @@ html body #v51uTabbed #r468Players#r468Players .r468-card[tabindex]:focus-visibl
  html body :is(#v51uTabbed>.o-nav,#r576FloatingBack,#r589SystemBack){transition-duration:0s!important;scroll-behavior:auto!important;}
 }
 </style>
+\n<style id="r600-display-summary-and-nav">
+/* R600: remove the device summary box dividers and make the whole active nav item one padded surface. */
+html body #v51uTabbed #r468Players .r591-stats{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  overflow:visible!important;
+  column-gap:0!important;
+  box-shadow:none!important;
+}
+html body #v51uTabbed #r468Players .r591-stat{
+  border:0!important;
+  border-right:0!important;
+  background:transparent!important;
+  padding:8px 10px 9px!important;
+}
+html body #v51uTabbed #r468Players .r591-stat:last-child{border:0!important;}
+/* The active state is on the complete icon+label button, never on the icon alone. */
+html body #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view]{
+  border:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  box-sizing:border-box!important;
+}
+html body #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view].active{
+  background:var(--r589-selected,#e0eaf4)!important;
+  color:var(--r589-brand,#173b63)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+html body #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view].active .o-symbol{
+  background:transparent!important;
+  color:inherit!important;
+}
+html body #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view]:focus-visible{
+  outline:0!important;
+  box-shadow:none!important;
+}
+@media(max-width:720px){
+ html body.r589-nav-on #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view]{
+   height:58px!important;
+   min-height:58px!important;
+   padding:6px 4px 7px!important;
+   margin:2px 3px!important;
+   width:calc(100% - 6px)!important;
+   gap:5px!important;
+   border:0!important;
+   border-radius:14px!important;
+   background:transparent!important;
+   color:var(--r589-muted,#536577)!important;
+   box-shadow:none!important;
+   justify-content:center!important;
+ }
+ html body.r589-nav-on #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view].active{
+   background:var(--r589-selected,#e0eaf4)!important;
+   color:var(--r589-brand,#173b63)!important;
+   border:0!important;
+   box-shadow:none!important;
+ }
+ html body.r589-nav-on #v51uTabbed#v51uTabbed>.o-nav>button .o-symbol,
+ html body.r589-nav-on #v51uTabbed#v51uTabbed>.o-nav>button.active .o-symbol{
+   display:flex!important;
+   align-items:center!important;
+   justify-content:center!important;
+   width:30px!important;
+   height:27px!important;
+   padding:0!important;
+   margin:0!important;
+   border:0!important;
+   border-radius:0!important;
+   background:transparent!important;
+   color:inherit!important;
+   font-size:22px!important;
+   line-height:1!important;
+ }
+ html body.r589-nav-on #v51uTabbed#v51uTabbed>.o-nav>button>span:last-child{
+   display:block!important;
+   margin:0!important;
+   padding:0 2px!important;
+   line-height:1.2!important;
+ }
+ html body.r589-nav-on #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view]:focus-visible{
+   background:#d3e3f1!important;
+   outline:0!important;
+ }
+}
+@media(min-width:721px){
+ html body #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view].active{
+   padding-inline:14px!important;
+   border-radius:11px!important;
+   background:var(--r589-selected,#e0eaf4)!important;
+   color:var(--r589-brand,#173b63)!important;
+ }
+ html body.r590-side-on #v51uTabbed#v51uTabbed>.o-nav>button[data-v51o-view]{
+   padding:0 14px!important;
+   border:0!important;
+   border-radius:10px!important;
+ }
+}
+</style>
+
 </body></html>
