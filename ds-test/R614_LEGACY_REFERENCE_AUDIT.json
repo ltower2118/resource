@@ -1,0 +1,133 @@
+{
+  "release": "R614",
+  "base": "R613",
+  "source": {
+    "html_bytes": 1899631,
+    "script_tags": 161,
+    "inline_js_blocks": 147,
+    "style_blocks": 190
+  },
+  "external_modules": [
+    {
+      "src": "admin-reservation-core-R609.js?v=R609",
+      "file": "admin-reservation-core-R609.js",
+      "exists": true
+    },
+    {
+      "src": "admin-modal-ui-R606.js?v=R606",
+      "file": "admin-modal-ui-R606.js",
+      "exists": true
+    },
+    {
+      "src": "admin-common-ui-R606.js?v=R606",
+      "file": "admin-common-ui-R606.js",
+      "exists": true
+    },
+    {
+      "src": "config.js?v=V52Y-20261108",
+      "file": "config.js",
+      "exists": false
+    },
+    {
+      "src": "shared.js?v=R593",
+      "file": "shared.js",
+      "exists": false
+    },
+    {
+      "src": "admin-layout-selection-R608.js?v=R608",
+      "file": "admin-layout-selection-R608.js",
+      "exists": true
+    },
+    {
+      "src": "admin-image-manager-R610.js?v=R610",
+      "file": "admin-image-manager-R610.js",
+      "exists": true
+    },
+    {
+      "src": "admin-weather-preview-R610.js?v=R610",
+      "file": "admin-weather-preview-R610.js",
+      "exists": true
+    },
+    {
+      "src": "admin-weather-status-R610.js?v=R610",
+      "file": "admin-weather-status-R610.js",
+      "exists": true
+    },
+    {
+      "src": "admin-weather-diagnostic-R610.js?v=R610",
+      "file": "admin-weather-diagnostic-R610.js",
+      "exists": true
+    },
+    {
+      "src": "admin-video-picker-R610.js?v=R610",
+      "file": "admin-video-picker-R610.js",
+      "exists": true
+    },
+    {
+      "src": "admin-save-state-R607.js?v=R607",
+      "file": "admin-save-state-R607.js",
+      "exists": true
+    },
+    {
+      "src": "admin-reservation-ui-R609.js?v=R609",
+      "file": "admin-reservation-ui-R609.js",
+      "exists": true
+    },
+    {
+      "src": "admin-confirm-ui-R606.js?v=R606",
+      "file": "admin-confirm-ui-R606.js",
+      "exists": true
+    }
+  ],
+  "checks": {
+    "javascript_blocks": 159,
+    "javascript_failures": [],
+    "external_missing": [],
+    "html_id_count": 679,
+    "duplicate_ids": {},
+    "css_parse_ok": true,
+    "css_errors": [],
+    "required_external_dependencies": [
+      {
+        "src": "config.js?v=V52Y-20261108",
+        "file": "config.js",
+        "exists": null,
+        "dependency": "required-existing-deployment-file"
+      },
+      {
+        "src": "shared.js?v=R593",
+        "file": "shared.js",
+        "exists": null,
+        "dependency": "required-existing-deployment-file"
+      }
+    ]
+  },
+  "legacy_reference_audit": {
+    "function_declarations": 835,
+    "single_occurrence_names_review_only": [
+      "$",
+      "updateStyles",
+      "v10ApplyStyle"
+    ],
+    "single_occurrence_total": 3,
+    "deletion_decision": "No feature function removed. Static occurrence counts cannot prove dead code where HTML handlers, dynamic names, timers, globals, or server-driven calls may be involved."
+  },
+  "changes": {
+    "document_title": "DS-TEST 관리자 | R614",
+    "version_badge": "R614",
+    "registry_version": "R614",
+    "registry_audit_metadata": true,
+    "feature_logic_removed": 0,
+    "server_transport_changed": false
+  },
+  "known_external_dependencies": [
+    "config.js",
+    "shared.js",
+    "Code.gs (server-side deployment, not bundled)"
+  ],
+  "limitations": [
+    "Static analysis only; no live Apps Script transaction was performed.",
+    "No physical LCD playback was tested.",
+    "Potentially unused legacy code is retained unless runtime reachability can be proven."
+  ]
+}
