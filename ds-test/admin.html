@@ -4,7 +4,7 @@ function record(kind,msg){const text=String(msg||'상세 정보 없음').slice(0
 window.addEventListener('error',e=>{if(e.target===window){record('JS 실행 오류',e.message||'스크립트 실행 오류');return;}const t=e.target;if(t?.tagName==='SCRIPT'&&/\/(?:config|shared)\.js(?:[?#]|$)/i.test(t.src||''))record('필수 스크립트 로딩 실패',/config\.js/i.test(t.src)?'config.js':'shared.js');},true);
 window.addEventListener('unhandledrejection',e=>record('처리되지 않은 실행 오류',e.reason?.message||e.reason));
 window.R574Errors=Object.freeze({rows:()=>rows.slice()});})();
-</script><script id="r609-reservation-core" src="admin-reservation-core-R609.js?v=R609"></script><script id="r551-interaction-core" src="admin-modal-ui-R606.js?v=R606"></script><script id="r606-common-actions" src="admin-common-ui-R606.js?v=R606"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R612</title><script id="r486-cache">(function(){
+</script><script id="r609-reservation-core" src="admin-reservation-core-R609.js?v=R609"></script><script id="r551-interaction-core" src="admin-modal-ui-R606.js?v=R606"></script><script id="r606-common-actions" src="admin-common-ui-R606.js?v=R606"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R613</title><script id="r486-cache">(function(){
  const entries=new Map();let epoch=0;const copy=v=>JSON.parse(JSON.stringify(v));
  window.r486Cache={epoch:()=>epoch,invalidate(){epoch++;entries.clear();},
  async read(key,ttl,request,valid,force=false){let e=entries.get(key);if(!force&&e?.value&&Date.now()-e.at<ttl)return copy(e.value);if(!force&&e?.flight)return copy(await e.flight);const g=epoch;e={};entries.set(key,e);e.flight=Promise.resolve().then(request).then(v=>{if(epoch===g&&entries.get(key)===e&&valid(v)){e.value=copy(v);e.at=Date.now();}return v;}).finally(()=>{e.flight=null;if(!e.value&&entries.get(key)===e)entries.delete(key);});return copy(await e.flight);},
@@ -3086,7 +3086,7 @@ $('v42QuickSave').onclick=()=>$('save').click();
  const oldSync=syncAdmin;
  syncAdmin=async function(){await oldSync();updateSequence()};
  updateUsage();updateSequence();showTab('clock');
- document.title='DS-TEST 관리자 | R598';
+ 
 })();
 /* V45 clock/date bold state: keep independent of rich-text editor. */
 let v45TimeBold=false,v45DateBold=false;
@@ -3103,7 +3103,7 @@ const v45OldCompare=compareSavedSettingsV29;
 compareSavedSettingsV29=function(want,got){const diffs=v45OldCompare(want,got);for(const k of ['timeBold','dateBold'])if(Boolean(want[k])!==Boolean(got[k]))diffs.push(k+' (입력 '+want[k]+' / 서버 '+got[k]+')');return diffs};
 // Initialize current display without resetting the server-loaded editor.
 v45TimeBold=!!current.timeBold;v45DateBold=!!current.dateBold;v45SyncBold();
-document.title='DS-TEST 관리자 | R598';
+
 
 // V46: open the same LCD URL as the existing viewer button (including latest saved version).
 (function(){
@@ -15404,7 +15404,7 @@ html body.v51o-view-system #r589SystemBack:focus-visible{
 </style>
 
 <script id="r604-module-registry">
-/* R612: integrated module registry for shared UI, save-state, layout, schedule, weather and media modules.
+/* R613: integrated module registry for shared UI, save-state, layout, schedule, weather and media modules.
    This registry only reports the presence of existing source blocks and public APIs.
    It does not execute, replace, wrap, or change any existing feature function. */
 (function(){
@@ -15431,9 +15431,10 @@ html body.v51o-view-system #r589SystemBack:focus-visible{
     });
   }
   Object.defineProperty(window,'r604Modules',{value:Object.freeze({
-    version:'R612',
+    version:'R613',
     groups:Object.freeze(groups.map(g=>Object.freeze({...g,scripts:Object.freeze(g.scripts.slice()),apis:Object.freeze(g.apis.slice())}))),
-    inspect
+    inspect,
+    cleanup:{removedStaleTitleAssignments:2,featureCodeRemoved:0,serverTransportChanged:false}
   }),writable:false,configurable:false,enumerable:false});
 })();
 </script>
