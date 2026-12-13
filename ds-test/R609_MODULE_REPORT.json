@@ -1,0 +1,46 @@
+{
+  "version": "R609",
+  "base": "R608",
+  "scope": "Schedule/reservation module extraction, first safe increment",
+  "modules": [
+    {
+      "file": "admin-reservation-core-R609.js",
+      "source_script_id": "r572-common-reservation-core",
+      "purpose": "Pure weekday preset helper; exports window.R572Reservation.days",
+      "source_body_preserved": true
+    },
+    {
+      "file": "admin-reservation-ui-R609.js",
+      "source_script_id": "r572-reservation-ui",
+      "purpose": "Reservation date/time preset UI synchronization and validation hint updates",
+      "source_body_preserved": true
+    }
+  ],
+  "retained_inline_schedule_engine": [
+    "v55xR93Schedule",
+    "r426-playback-runtime",
+    "r434-ui",
+    "r566-calendar",
+    "r441 monitor",
+    "r462 reservation manager",
+    "r464 reservation deletion"
+  ],
+  "reason_for_retention": "These modules are tightly coupled to the shared schedule state, Apps Script API, layout catalog, active player version, direct-send and reservation revision checks. They were not moved without full dependency and runtime coverage.",
+  "compatibility": [
+    "R572Reservation global API unchanged",
+    "script IDs r572-reservation-ui and dependent APIs unchanged",
+    "synchronous script loading in original execution locations",
+    "existing R606 UI, R607 save state, R608 layout-selection modules retained unchanged"
+  ],
+  "server_code_changed": false,
+  "data_schema_changed": false,
+  "known_limitations": [
+    "Actual Apps Script save/API calls and physical LCD output were not tested in this container."
+  ],
+  "implementation_notes": [
+    "The two R572 source blocks were moved verbatim; only the original inline script wrappers were replaced with synchronous script src tags.",
+    "The common weekday API is loaded at the original early execution position before every consumer.",
+    "The reservation UI synchronizer is loaded at the original late execution position after its markup and CSS are defined.",
+    "The larger schedule editor, playback runtime, reservation manager, revision checking, deletion workflow and Apps Script calls remain in admin.html because of their cross-module dependencies."
+  ]
+}

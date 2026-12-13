@@ -1,0 +1,20 @@
+{
+  "version": "R609",
+  "base": "R608",
+  "inline_scripts_checked": 152,
+  "external_scripts_checked": 7,
+  "duplicate_html_ids": 0,
+  "missing_external_script_files": 0,
+  "css_blocks_preserved": 190,
+  "reservation_module_source_bodies": "exact match to R608 inline source",
+  "reservation_weekday_helper_tests": "passed (all, weekday, weekend, fallback)",
+  "existing_schedule_engine_changed": false,
+  "server_api_changed": false,
+  "data_schema_changed": false,
+  "zip_integrity": "passed after packaging",
+  "runtime_limitations": [
+    "Apps Script server calls and physical LCD output are not verified in container."
+  ],
+  "style_blocks_preserved": 190,
+  "browser_integration_test": "not completed: Chromium headless launch timed out due container system-bus environment; no pass claimed"
+}
