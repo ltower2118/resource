@@ -629,7 +629,7 @@ window.r388TimeUI={defaults,keys,normalize,format,apply,dateKeys,normalizeDate,a
 /* Source: r501-text-fit */
 .r109-lcd-text{width:max-content!important;max-width:92vw!important;box-sizing:border-box}</style></head><body><div id="bg"></div><div id="shade"></div><div id="r185Clock"><div class="r185-period"><span class="r185-am">AM</span><span class="r185-pm">PM</span></div><div class="r185-time">10:10</div><div class="r185-line"></div><div class="r185-date"><span class="r185-weekday">목</span><span class="r185-day">24</span></div></div><div id="time"></div><div id="date"></div><div id="clockWeather" aria-live="off"></div><div id="r109ClockText" class="r109-lcd-text"></div><div id="r109WeatherText" class="r109-lcd-text"></div><div id="weatherScreen" aria-live="off"><div id="r179WeatherClock"><div id="r179WeatherTime"></div><div id="r179WeatherDate"></div></div></div><div id="messageScreen" aria-live="polite"></div><div id="messageBlocks"></div><div id="v52yMessageClock" aria-hidden="true"><div id="v52yMessageTime"></div><div id="v52yMessageDate"></div></div><div id="v51hMaintenance" aria-hidden="true"><div class="v51h-inner"><div class="v51h-title" id="v51kMaintenanceTitle">안내 말씀</div><div class="v51h-body" id="v51hMaintenanceText"></div></div></div><div id="versionTag">DS-TEST · R441</div><div id="wxDebugV40" role="status">R59 날씨 진단 시작
 서버 설정을 불러오는 중입니다.</div><div id="status"></div><div id="offline"><span>인터넷 연결이 안 됩니다.
-조만간 복구하겠습니다.</span><small id="offlineHint">연결 상태를 확인하고 있습니다.</small></div><div id="boot"><div class="spinner"></div><div>LCD 화면을 준비하고 있습니다...</div></div><button id="full">⛶ 전체화면</button><button id="exitFull" type="button" aria-label="전체화면 종료">× 종료</button><script>
+조만간 복구하겠습니다.</span><small id="offlineHint">연결 상태를 확인하고 있습니다.</small></div><div id="boot"><div class="spinner"></div><div>LCD 화면을 준비하고 있습니다...</div></div><button id="closeWindow" type="button" aria-label="창 닫기">× 창 닫기</button><button id="full">⛶ 전체화면</button><button id="exitFull" type="button" aria-label="전체화면 종료">× 종료</button><script>
 (function(){
  var qs=new URLSearchParams(location.search);
  var debug=qs.has('debug')||qs.has('weatherTest');
@@ -1694,7 +1694,7 @@ document.addEventListener('fullscreenchange',()=>{
 // R199: bottom-right proximity only, consistent across clock/message/weather.
 // Do not exit fullscreen on arbitrary LCD clicks; ESC remains browser-controlled.
 (function(){
- const zoneWidth=170,zoneHeight=125;
+ const zoneWidth=300,zoneHeight=125;
  function update(x,y){
   const near=x>=innerWidth-zoneWidth&&y>=innerHeight-zoneHeight;
   document.body.classList.toggle('r199-full-hover',near&&!document.fullscreenElement);
@@ -1707,7 +1707,7 @@ document.addEventListener('fullscreenchange',()=>{
  let touchRevealTimer=0;
  function revealOnTouch(e){
   if(e.pointerType!=='touch'||document.fullscreenElement)return;
-  if(e.target&&e.target.closest&&e.target.closest('#full,#exitFull'))return;
+  if(e.target&&e.target.closest&&e.target.closest('#full,#exitFull,#closeWindow'))return;
   document.body.classList.add('r199-full-hover');
   clearTimeout(touchRevealTimer);
   touchRevealTimer=setTimeout(()=>document.body.classList.remove('r199-full-hover'),4500);
@@ -2966,5 +2966,15 @@ window.r5925MessageVideo=function(c,screen){const p=String(c.messageBackgroundVi
 window.r5925MessageVideoWarm=c=>{if(c?.messageBackgroundMode==='video')surface.warm(String(c.messageBackgroundVideo||'').trim());};
 window.r5925MessageVideoState=()=>surface.getState();try{renderScreen()}catch(_){};
 })();
+</script>
+<style id="r635-window-close-style">
+#full,#closeWindow{bottom:14px;height:42px;box-sizing:border-box;font:600 14px/20px Arial,"Malgun Gothic",sans-serif;white-space:nowrap}
+#full{width:112px;right:14px}
+#closeWindow{position:fixed;right:134px;width:100px;padding:10px;color:#fff;background:#0009;border:1px solid #fff8;border-radius:9px;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .2s ease;z-index:90}
+body.r199-full-hover:not(:fullscreen) #closeWindow,#closeWindow:focus-visible{opacity:1;pointer-events:auto}
+html:fullscreen #closeWindow,body:fullscreen #closeWindow{display:none!important}
+</style>
+<script id="r635-window-close">
+(function(){const button=document.getElementById('closeWindow');button.addEventListener('click',()=>{window.close();setTimeout(()=>{if(!window.closed)alert('브라우저에서 창 닫기가 제한되었습니다. 탭 닫기 또는 PC의 Alt+F4를 이용하세요.');},250);});})();
 </script>
 </body></html>
