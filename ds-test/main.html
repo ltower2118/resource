@@ -1582,7 +1582,7 @@ function r392UnifiedMessageFont(font){
 }
 function r499Dynamic(raw){
  if(!raw||raw.source!=='sheet')return null;
- return {source:'sheet',category:String(raw.category||'').trim().slice(0,60),order:['sequence','random','daily'].includes(raw.order)?raw.order:'sequence',seconds:Math.max(3,Math.min(300,Math.round(Number(raw.seconds)||10))),effect:['none','fade','slide'].includes(raw.effect)?raw.effect:'fade',field:['text','title','both'].includes(raw.field)?raw.field:'text'};
+ return {source:'sheet',category:String(raw.category||'').trim().slice(0,60),order:['sequence','random','daily'].includes(raw.order)?raw.order:'sequence',seconds:Math.max(3,Math.min(300,Math.round(Number(raw.seconds)||10))),effect:['none','fade','slide'].includes(raw.effect)?raw.effect:'fade',field:['text','title','both'].includes(raw.field)?raw.field:'text',format:['above','below','inline'].includes(raw.format)?raw.format:'above',titleSize:Math.max(10,Math.min(300,Number(raw.titleSize)||48)),titleColor:/^#[0-9a-f]{6}$/i.test(raw.titleColor||'')?raw.titleColor:'',titleAlign:['left','center','right'].includes(raw.titleAlign)?raw.titleAlign:'right',gap:Math.max(0,Math.min(100,Number(raw.gap)||0)),box:raw.box===true,boxColor:/^#[0-9a-f]{6}$/i.test(raw.boxColor||'')?raw.boxColor:'#000000',boxOpacity:Math.max(0,Math.min(100,Number(raw.boxOpacity??40)||0)),boxRadius:Math.max(0,Math.min(100,Number(raw.boxRadius)||0)),boxPadding:Math.max(0,Math.min(100,Number(raw.boxPadding)||0))};
 }
 function renderBlocks(){
  const layer=$('messageBlocks');if(!layer)return;
@@ -2892,7 +2892,7 @@ body[data-lcd-screen="message"] > :is(#messageScreen,#messageBlocks):not(.active
   window.r498Content.load();
   const rows=window.r498Content.select({tickerContentCategory:d.category,tickerContentOrder:d.order},now);
   if(!rows||!rows.length)return null;
-  const values=rows.map(r=>d.field==='title'?r.title:d.field==='both'?[r.title,r.text].filter(Boolean).join('\n'):r.text).filter(v=>typeof v==='string'&&v.trim());
+  const values=rows.map(r=>({title:String(r.title||'').replace(/^\s*[-–—]\s*/,''),text:String(r.text||'')})).filter(v=>d.field==='title'?v.title.trim():d.field==='both'?(v.title.trim()||v.text.trim()):v.text.trim());
   if(!values.length)return null;
   if(d.order==='daily')return values[0];
   const fingerprint=JSON.stringify(values);let state=states.get(key);
@@ -2917,8 +2917,9 @@ body[data-lcd-screen="message"] > :is(#messageScreen,#messageBlocks):not(.active
    text=info.lastError?'콘텐츠 연결 확인 필요':info.data?'등록된 콘텐츠가 없습니다.':'콘텐츠 불러오는 중…';
   }else box.dataset.r500State=info.lastError?'cached':'live';
   let live=box.querySelector(':scope > .r499-live');if(!live){live=document.createElement('span');live.className='r499-live';live.setAttribute('aria-hidden','true');original.after(live);}
-  const changed=live.textContent!==text;const fitKey=JSON.stringify([text,b.size,b.width,b.lineHeight,b.y,b.font,b.letterSpacing,b.bold]);
-  if(changed)live.textContent=text;
+  const key643=JSON.stringify([text,d]);const changed=live.dataset.r643!==key643;const fitKey=JSON.stringify([key643,b.size,b.width,b.lineHeight,b.y,b.font,b.letterSpacing,b.bold]);
+  if(changed){live.dataset.r643=key643;live.replaceChildren();if(typeof text==='string'){live.textContent=text;}else{const title=document.createElement('span'),body=document.createElement('span');title.textContent=text.title;body.textContent=text.text;title.style.fontSize=d.titleSize+'px';title.style.color=d.titleColor||'inherit';title.style.textAlign=d.titleAlign;title.style.display=d.format==='inline'?'inline':'block';body.style.display=d.format==='inline'?'inline':'block';if(d.field==='title')live.append(title);else if(d.field==='text')live.append(body);else if(d.format==='inline'){live.append(body,document.createTextNode(text.title&&text.text?' ':''),title);}else{const nodes=d.format==='below'?[body,title]:[title,body];const nonempty=nodes.filter(n=>n.textContent.trim());if(nonempty.length>1)nonempty[1].style.marginTop=d.gap+'px';live.append(...nonempty);}}}
+  const rgb=d.boxColor.slice(1).match(/../g).map(x=>parseInt(x,16));live.style.setProperty('background',d.box?'rgba('+rgb.join(',')+','+d.boxOpacity/100+')':'transparent','important');live.style.setProperty('padding',d.box?d.boxPadding+'px':'0','important');live.style.borderRadius=d.box?d.boxRadius+'px':'0';
   box.classList.add('r499-dynamic');
   if(live.dataset.fit!==fitKey){
    const size=Math.max(16,Math.min(300,Number(b.size)||100));
