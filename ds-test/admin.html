@@ -4,7 +4,7 @@ function record(kind,msg){const text=String(msg||'상세 정보 없음').slice(0
 window.addEventListener('error',e=>{if(e.target===window){record('JS 실행 오류',e.message||'스크립트 실행 오류');return;}const t=e.target;if(t?.tagName==='SCRIPT'&&/\/(?:config|shared)\.js(?:[?#]|$)/i.test(t.src||''))record('필수 스크립트 로딩 실패',/config\.js/i.test(t.src)?'config.js':'shared.js');},true);
 window.addEventListener('unhandledrejection',e=>record('처리되지 않은 실행 오류',e.reason?.message||e.reason));
 window.R574Errors=Object.freeze({rows:()=>rows.slice()});})();
-</script><script id="r609-reservation-core" src="admin-reservation-core-R609.js?v=R609"></script><script id="r551-interaction-core" src="admin-modal-ui-R606.js?v=R606"></script><script id="r606-common-actions" src="admin-common-ui-R606.js?v=R606"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R634</title><script id="r486-cache">(function(){
+</script><script id="r609-reservation-core" src="admin-reservation-core-R609.js?v=R609"></script><script id="r551-interaction-core" src="admin-modal-ui-R606.js?v=R606"></script><script id="r606-common-actions" src="admin-common-ui-R606.js?v=R606"></script><script>document.documentElement.classList.add("r503-admin-start");window.r503AdminReady=()=>document.documentElement.classList.remove("r503-admin-start");document.addEventListener("DOMContentLoaded",()=>setTimeout(window.r503AdminReady,3000),{once:true});setTimeout(window.r503AdminReady,8000);</script><style id="r503-start-style">html.r503-admin-start body main.wrap{visibility:hidden!important}html.r503-admin-start body::after{content:"안내 화면 불러오는 중…";position:fixed;inset:45px 0 0;display:grid;place-items:center;color:#385570;background:#fff;z-index:9998;font:600 16px var(--r5953-ui-font);pointer-events:none}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS-TEST 관리자 | R636</title><script id="r486-cache">(function(){
  const entries=new Map();let epoch=0;const copy=v=>JSON.parse(JSON.stringify(v));
  window.r486Cache={epoch:()=>epoch,invalidate(){epoch++;entries.clear();},
  async read(key,ttl,request,valid,force=false){let e=entries.get(key);if(!force&&e?.value&&Date.now()-e.at<ttl)return copy(e.value);if(!force&&e?.flight)return copy(await e.flight);const g=epoch;e={};entries.set(key,e);e.flight=Promise.resolve().then(request).then(v=>{if(epoch===g&&entries.get(key)===e&&valid(v)){e.value=copy(v);e.at=Date.now();}return v;}).finally(()=>{e.flight=null;if(!e.value&&entries.get(key)===e)entries.delete(key);});return copy(await e.flight);},
@@ -1616,10 +1616,10 @@ html body #r468Players .r485-menu button[data-role]:focus-visible{outline:2px so
 html.r630-schedule-confirm body #r5952Confirm dl dd{font-size:calc(17px + var(--r5954-boost, 0px))!important;font-weight:750!important;}
 html.r630-schedule-confirm body #r5952Confirm dl dd:first-of-type{font-size:calc(18px + var(--r5954-boost, 0px))!important;font-weight:800!important;}
 </style>
-</head><body><div id="r590TestBanner" style="position:sticky;top:0;z-index:9999;background:#fff3cd;color:#513b00;text-align:center;padding:8px;font-weight:700;border-bottom:1px solid #f1d37a">TEST · 운영 ds와 분리</div>
-  <main class="wrap"><h1>디스플레이 시계 관리자 <span id="r411VersionBadge" role="status" aria-label="테스트 관리자 버전 R634">DS-TEST · R634</span></h1><p>상단 화면을 선택하고 수정한 뒤 저장하세요.</p>
+<script id="r636-notice">function r636Notice(message){const text=String(message??'');if(window.R5952Confirm){return window.R5952Confirm.ask({title:'안내',message:text,acceptLabel:'확인',action:'save',notice:true});}const d=document.createElement('dialog');d.id='r636FallbackNotice';const h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');h.textContent='안내';p.textContent=text;b.textContent='확인';b.type='button';d.append(h,p,b);document.body.append(d);b.onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();}</script></head><body><div id="r590TestBanner" style="position:sticky;top:0;z-index:9999;background:#fff3cd;color:#513b00;text-align:center;padding:8px;font-weight:700;border-bottom:1px solid #f1d37a">TEST · 운영 ds와 분리</div>
+  <main class="wrap"><h1>디스플레이 시계 관리자 <span id="r411VersionBadge" role="status" aria-label="테스트 관리자 버전 R636">DS-TEST · R636</span></h1><p>상단 화면을 선택하고 수정한 뒤 저장하세요.</p>
 <section id="v51oConsole" aria-label="모바일 관리 콘솔">
- <div class="o-top"><div class="o-brand"><span class="r590-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><div class="o-title">Lobby Display</div><div class="o-subtitle">관리 콘솔 · R634</div></div><div class="o-actions"><span class="o-env">TEST</span><button type="button" class="o-settings-link" data-v51o-view="system" aria-pressed="false" title="설정 및 진단"><span class="o-gear" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>설정·진단</span></button></div></div>
+ <div class="o-top"><div class="o-brand"><span class="r590-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><div class="o-title">Lobby Display</div><div class="o-subtitle">관리 콘솔 · R636</div></div><div class="o-actions"><span class="o-env">TEST</span><button type="button" class="o-settings-link" data-v51o-view="system" aria-pressed="false" title="설정 및 진단"><span class="o-gear" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>설정·진단</span></button></div></div>
  
  <nav class="o-nav" aria-label="관리 메뉴">
   <button type="button" data-v51o-view="player" aria-pressed="false"><span class="o-symbol" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><span>디스플레이</span></button>
@@ -1938,7 +1938,9 @@ for(const [id,selector] of Object.entries(quickMap)){
  el.onclick=()=>{const target=document.querySelector(selector);if(target)target.click()};
 }
 $('previewClock').onclick=()=>{previewScreen='clock';preview()};$('previewMessage').onclick=()=>{previewScreen='message';preview()};
-async function load(){
+let r636LoadFlight=null;
+function load(){if(r636LoadFlight)return r636LoadFlight;const task=loadBaseSettingsR636();r636LoadFlight=task.finally(()=>{r636LoadFlight=null;});return r636LoadFlight;}
+async function loadBaseSettingsR636(){
  if(savingNow)return message('저장 확인 중에는 불러올 수 없습니다.','error');
  if(unsavedChanges&&!confirm('현재 편집 내용을 버리고 서버 설정을 다시 불러올까요?'))return;
  if(typeof getRemote!=='function')return message('설정 불러오기 실패: shared.js가 로드되지 않았습니다. config.js 및 shared.js 경로를 확인하세요.','error');
@@ -3575,7 +3577,7 @@ color.addEventListener('input',()=>{document.getElementById('v13Bg').value=color
 (function(){
  document.addEventListener('submit',function(e){
   if(window.LCD_ENV_READY!==true || window.LCD_WEBAPP_URL!==window.LCD_EXPECTED_WEBAPP_URL){
-   e.preventDefault();e.stopImmediatePropagation();alert('환경 설정 오류: config.js의 서버 연결을 확인하세요.');
+   e.preventDefault();e.stopImmediatePropagation();r636Notice('환경 설정 오류: config.js의 서버 연결을 확인하세요.');
   }
  },true);
 })();
@@ -4465,7 +4467,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(button)button.addEventListener('click',e=>{
    if(!valid()){
     e.preventDefault();e.stopImmediatePropagation();
-    alert(status.textContent||'문자 예약 기간·요일·시간을 확인하세요.');
+    r636Notice(status.textContent||'문자 예약 기간·요일·시간을 확인하세요.');
    }
   },true);
  }
@@ -4949,8 +4951,8 @@ function init(){
   '<p>미리보기에서 문구를 끌어 이동하세요. 날짜·시간 텍스트는 두 번 터치하면 직접 편집할 수 있습니다.</p>';
   panel.insertBefore(box,panel.firstChild);ui[type]=box;
   const tools=document.createElement('div');tools.className='r440-text-actions';tools.innerHTML='<div class="r440-text-buttons"><button type="button" data-r440-add>＋ 텍스트 추가</button><button type="button" data-r440-copy>복제</button><button type="button" data-r440-delete>삭제</button></div><label>편집할 텍스트<select data-r440-list aria-label="편집할 텍스트"></select></label>';box.prepend(tools);
-  tools.querySelector('[data-r440-add]').onclick=()=>{if(state[type].length>=15&&state[type].some(v=>v.text||v.enabled))return alert('텍스트는 화면당 최대 15개입니다.');window.r429CloseEditor?.();const v={...defaults(),enabled:true,text:'새 텍스트',y:Math.min(94,35+state[type].length*7)};if(state[type].length===1&&!active(type).text&&!active(type).enabled)state[type][0]=v;else{state[type].push(v);selected[type]=state[type].length-1;}sync(type);mark();draw();};
-  tools.querySelector('[data-r440-copy]').onclick=()=>{if(!active(type).text)return;if(state[type].length>=15)return alert('텍스트는 화면당 최대 15개입니다.');window.r429CloseEditor?.();const v=active(type);state[type].push({...v,x:Math.min(98,v.x+3),y:Math.min(98,v.y+3)});selected[type]=state[type].length-1;sync(type);mark();draw()};
+  tools.querySelector('[data-r440-add]').onclick=()=>{if(state[type].length>=15&&state[type].some(v=>v.text||v.enabled))return r636Notice('텍스트는 화면당 최대 15개입니다.');window.r429CloseEditor?.();const v={...defaults(),enabled:true,text:'새 텍스트',y:Math.min(94,35+state[type].length*7)};if(state[type].length===1&&!active(type).text&&!active(type).enabled)state[type][0]=v;else{state[type].push(v);selected[type]=state[type].length-1;}sync(type);mark();draw();};
+  tools.querySelector('[data-r440-copy]').onclick=()=>{if(!active(type).text)return;if(state[type].length>=15)return r636Notice('텍스트는 화면당 최대 15개입니다.');window.r429CloseEditor?.();const v=active(type);state[type].push({...v,x:Math.min(98,v.x+3),y:Math.min(98,v.y+3)});selected[type]=state[type].length-1;sync(type);mark();draw()};
   tools.querySelector('[data-r440-delete]').onclick=()=>{if(!active(type).text&&!active(type).enabled)return;if(!confirm('선택한 텍스트를 삭제할까요?'))return;window.r429CloseEditor?.();state[type].splice(selected[type],1);if(!state[type].length)state[type].push(defaults());selected[type]=Math.min(selected[type],state[type].length-1);sync(type);mark();draw()};
   tools.querySelector('[data-r440-list]').onchange=e=>select(type,Number(e.target.value));
   box.addEventListener('change',e=>{if(e.target.dataset.field==='size')e.target.value=active(type).size;if(e.target.dataset.field==='text')sync(type);});
@@ -5834,7 +5836,7 @@ function current(){return v13Get()}
 function refresh(force){const b=current();if(!b){active=null;rich.textContent='';return}if(editing&&!force)return;const signature=String(b.html||'')+'\u0000'+String(b.text||'');if(force||active!==b.id||rich.dataset.signature!==signature){active=b.id;rich.innerHTML=b.html?clean(b.html):'';if(!b.html)rich.textContent=b.text||'';rich.dataset.signature=signature}}
 function commit(){const b=current();if(!b)return;b.text=rich.innerText.replace(/\r/g,'').slice(0,1000);b.html=clean(rich.innerHTML).slice(0,6000);input.value=b.text;rich.dataset.signature=String(b.html||'')+'\u0000'+String(b.text||'');if(typeof v13Mark==='function')v13Mark();if(typeof v13Render==='function')v13Render();requestAnimationFrame(()=>{const e=[...document.querySelectorAll('#v13Canvas .v13block')].find(x=>x.dataset.id===b.id);const label=e&&e.querySelector('.v15-label');if(label&&!label.isContentEditable)label.innerHTML=clean(b.html||'')||b.text;});if(typeof sendPreview==='function'&&document.getElementById('previewModal')&&!document.getElementById('previewModal').hidden)sendPreview()}
 rich.addEventListener('focus',()=>editing=true);rich.addEventListener('blur',()=>editing=false);rich.addEventListener('input',commit);for(const ev of ['keyup','mouseup','touchend'])rich.addEventListener(ev,()=>{const s=window.getSelection();if(s&&s.rangeCount&&rich.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()});
-function format(underline){const b=current();if(!b)return;const s=window.getSelection();if(range&&rich.contains(range.commonAncestorContainer)){s.removeAllRanges();s.addRange(range)}if(!s.rangeCount||s.isCollapsed){alert('먼저 글자를 선택하세요.');return}const r=s.getRangeAt(0);if(!rich.contains(r.commonAncestorContainer))return;const el=document.createElement(underline?'u':'span');if(!underline)el.style.color=card.querySelector('#r248Color').value;el.appendChild(r.extractContents());r.insertNode(el);s.removeAllRanges();range=null;commit()}
+function format(underline){const b=current();if(!b)return;const s=window.getSelection();if(range&&rich.contains(range.commonAncestorContainer)){s.removeAllRanges();s.addRange(range)}if(!s.rangeCount||s.isCollapsed){r636Notice('먼저 글자를 선택하세요.');return}const r=s.getRangeAt(0);if(!rich.contains(r.commonAncestorContainer))return;const el=document.createElement(underline?'u':'span');if(!underline)el.style.color=card.querySelector('#r248Color').value;el.appendChild(r.extractContents());r.insertNode(el);s.removeAllRanges();range=null;commit()}
 for(const id of ['r248ColorBtn','r248UnderBtn'])card.querySelector('#'+id).addEventListener('mousedown',e=>e.preventDefault());card.querySelector('#r248ColorBtn').onclick=()=>format(false);card.querySelector('#r248UnderBtn').onclick=()=>format(true);
 const oldRender=v13Render;v13Render=function(){oldRender();for(const b of v13Blocks){if(!b.html)continue;const e=[...document.querySelectorAll('#v13Canvas .v13block')].find(x=>x.dataset.id===b.id),label=e&&e.querySelector('.v15-label');if(label&&!label.isContentEditable&&label.innerHTML!==clean(b.html))label.innerHTML=clean(b.html)}refresh(false)};
 const oldRead=readForm;readForm=function(){const c=oldRead();if(Array.isArray(c.messageBlocks))for(const x of c.messageBlocks){const b=v13Blocks.find(y=>y.id===x.id);if(b&&b.html)x.html=clean(b.html)}return c};
@@ -7838,8 +7840,8 @@ window.r400TickerMarquee=(function(){'use strict';
  function saveEditor(){if(internal||selected<0||!items[selected])return;const v=items[selected];v.title=$('r371Title').value.slice(0,65);v.text=$('r371Text').value.slice(0,500);v.priority=Math.round(num($('r371Priority').value,0,9,0));v.enabled=$('r371Enabled').checked;v.startTime=$('r371Start').value||'09:00';v.endTime=$('r371End').value||'18:00';v.startDate=$('r371StartDate').value;v.endDate=$('r371EndDate').value;v.weekdays=Array.from($('r371Weekdays').querySelectorAll('input:checked')).map(e=>Number(e.value)).sort((a,b)=>a-b);dirty();renderItems();draw();}
  for(const id of ['r371Title','r371Text','r371Priority','r371Enabled','r371Start','r371End','r371StartDate','r371EndDate'])for(const ev of ['input','change'])$(id).addEventListener(ev,saveEditor);
  for(const b of $('r371Editor').querySelectorAll('[data-r571-days]'))b.addEventListener('click',()=>{if(internal||selected<0||!items[selected])return;const days=R572Reservation.days(b.dataset.r571Days);for(const e of $('r371Weekdays').querySelectorAll('input'))e.checked=days.includes(Number(e.value));saveEditor();});
- $('r371Add').onclick=()=>{if(items.length>=12){alert('예약 자막은 최대 12개까지 등록할 수 있습니다.');return;}items.push(blank());selected=items.length-1;dirty();renderItems();fillEditor();draw();};
- $('r371Clone').onclick=()=>{if(selected<0||!items[selected])return;if(items.length>=12){alert('예약 자막은 최대 12개까지 등록할 수 있습니다.');return;}const v=JSON.parse(JSON.stringify(items[selected]));v.id=blank().id;v.title+=' (복제)';items.push(v);selected=items.length-1;dirty();renderItems();fillEditor();draw();};
+ $('r371Add').onclick=()=>{if(items.length>=12){r636Notice('예약 자막은 최대 12개까지 등록할 수 있습니다.');return;}items.push(blank());selected=items.length-1;dirty();renderItems();fillEditor();draw();};
+ $('r371Clone').onclick=()=>{if(selected<0||!items[selected])return;if(items.length>=12){r636Notice('예약 자막은 최대 12개까지 등록할 수 있습니다.');return;}const v=JSON.parse(JSON.stringify(items[selected]));v.id=blank().id;v.title+=' (복제)';items.push(v);selected=items.length-1;dirty();renderItems();fillEditor();draw();};
  $('r371Delete').onclick=()=>{if(selected<0||!items[selected])return;if(!confirm('선택한 예약 자막을 삭제하시겠습니까?'))return;items.splice(selected,1);selected=Math.min(selected,items.length-1);dirty();renderItems();fillEditor();draw();};
  function currentSchedule(date,list){return planner.plan({tickerMode:'schedule',tickerSchedule:list||[]},date).active;}
  function choose(c,now,useSelected){
@@ -11495,7 +11497,7 @@ function r459Tab(view){const b=document.body;if(!b.classList.contains('v51o-view
 async function r509OpenEditor(row,back){
  const shield=el('div','레이아웃 편집 화면 불러오는 중…');shield.id='r509EditorLoading';shield.setAttribute('role','status');shield.setAttribute('aria-live','polite');document.body.append(shield);
  let opened=false,error=null;
- try{if(!r459Tab('edit'))return false;if(!window.r432Workflow?.openAppliedLayout)throw Error('레이아웃 편집기를 초기화하지 못했습니다.');opened=await window.r432Workflow.openAppliedLayout(row,back);}
+ try{if(!initialLoadComplete){if(savingNow||v51bPending||unsavedChanges)throw Error('기존 편집 또는 저장 확인을 먼저 완료하세요.');await load();if(!initialLoadComplete)throw Error('디스플레이 서버 설정을 불러오지 못했습니다. 설정·진단에서 연결 상태를 확인한 후 다시 시도하세요.');}if(!r459Tab('edit'))return false;if(!window.r432Workflow?.openAppliedLayout)throw Error('레이아웃 편집기를 초기화하지 못했습니다.');opened=await window.r432Workflow.openAppliedLayout(row,back);}
  catch(e){error=e;}
  finally{
   if(!opened&&document.body.classList.contains('v51o-view-edit')&&back){try{await back();}catch(e){error=error||e;}}
@@ -11503,7 +11505,7 @@ async function r509OpenEditor(row,back){
   if(opened&&!document.hidden)await new Promise(resolve=>{let done=false;const finish=()=>{if(!done){done=true;clearTimeout(timer);resolve();}};const timer=setTimeout(finish,160);requestAnimationFrame(()=>requestAnimationFrame(finish));});
   shield.remove();
  }
- if(error){if(document.body.classList.contains('v51o-view-sequence'))showError(error);alert(String(error.message||error));}
+ if(error){if(document.body.classList.contains('v51o-view-sequence'))showError(error);r636Notice(String(error.message||error));}
  return opened;
 }
 async function r459Schedule(id){
@@ -11541,7 +11543,7 @@ async function r459Navigate(go,slot){
   }
   if(go==='diagnostics'){if(r459Tab('system')){const panel=$('r441Source')?.closest('details');if(panel){panel.open=true;r459Scroll(panel);}}return;}
   if(go==='maintenance'){if(r459Tab('maintenance'))r459Scroll($('v51hMaintenancePanel'));}
- }catch(e){if(document.body.classList.contains('v51o-view-sequence'))showError(e);else alert(String(e.message||e));}
+ }catch(e){if(document.body.classList.contains('v51o-view-sequence'))showError(e);else r636Notice(String(e.message||e));}
  finally{r459Navigating=false;}
 }
 function r459Bind(card){
@@ -15131,7 +15133,7 @@ html body #r5952Confirm #r5952Accept{background:#21833c!important;border:1px sol
 html body #r5952Confirm button:focus-visible{outline:2px solid #315b88!important;outline-offset:2px!important;}
 @media(max-width:360px){html body dialog#r5952Confirm{}}
 </style>
-<script id="r5952-confirm-core" src="admin-confirm-ui-R606.js?v=R606"></script>
+<script id="r5952-confirm-core" src="admin-confirm-ui-R636.js?v=R636"></script>
 
 <style id="r5953-ui-typography">
 /* Admin controls only. Keep configured LCD fonts, sizes, weights and coordinates unchanged. */
@@ -15488,7 +15490,7 @@ html body.v51o-view-system #r589SystemBack:focus-visible{
 </style>
 
 <script id="r604-module-registry">
-/* R634: integrated module registry for shared UI, save-state, layout, schedule, weather and media modules.
+/* R636: integrated module registry for shared UI, save-state, layout, schedule, weather and media modules.
    This registry only reports the presence of existing source blocks and public APIs.
    It does not execute, replace, wrap, or change any existing feature function. */
 (function(){
@@ -15515,11 +15517,11 @@ html body.v51o-view-system #r589SystemBack:focus-visible{
     });
   }
   Object.defineProperty(window,'r604Modules',{value:Object.freeze({
-    version:'R634',
+    version:'R636',
     groups:Object.freeze(groups.map(g=>Object.freeze({...g,scripts:Object.freeze(g.scripts.slice()),apis:Object.freeze(g.apis.slice())}))),
     inspect,
     cleanup:{removedStaleTitleAssignments:2,featureCodeRemoved:0,duplicateCssRemoved:0,serverTransportChanged:false},
-    audit:{release:'R634',method:'static-reference-audit',unverifiedLegacyCodePreserved:true,externalModuleFiles:12}
+    audit:{release:'R636',method:'static-reference-audit',unverifiedLegacyCodePreserved:true,externalModuleFiles:12}
   }),writable:false,configurable:false,enumerable:false});
 })();
 </script>
@@ -15550,4 +15552,4 @@ html body dialog#r634Picker{position:fixed!important;inset:auto 0 0!important;ma
 html body #r634Picker button.r634-close,html body #r634Picker button.r634-choice{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:#203b54!important;text-decoration:none!important;}
 html body #r634Picker button.r634-close{font-size:26px!important;padding:4px 10px!important;}html body #r634Picker button.r634-choice{display:flex!important;align-items:center;gap:10px;width:100%;text-align:left;padding:15px 0!important;border-bottom:1px solid #e3e9ef!important;border-radius:0!important;font-size:16px!important;min-height:52px;}.r634-check{width:20px;flex:none;color:#315b7c}.r634-name{flex:1;min-width:0;overflow-wrap:anywhere}.r634-state{font-size:12px;white-space:nowrap;color:#64748b}.r634-state[data-state=online]{color:#23784b}.r634-state[data-state=offline]{color:#98601f}.r634-status{font-size:13px;margin:8px 0 0}.r634-status:empty{display:none}@media(prefers-reduced-motion:reduce){#r634Picker[open]{animation:none}}
 </style>
-</body></html>
+<style id="r636-notice-style">html body #r5952Confirm[data-notice="true"] #r5952Cancel,html body #r5952Confirm[data-notice="true"] dl,html body #r5952Confirm[data-notice="true"] #r5952Note{display:none!important}#r636FallbackNotice{border:0;border-radius:16px;padding:22px;width:min(90vw,440px);color:#182d45}#r636FallbackNotice::backdrop{background:#172b4280}</style></body></html>
