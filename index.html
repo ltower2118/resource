@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>서울숲엘타워 지식산업센터</title>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>서울숲엘타워 지식산업센터 · R001</title>
+<style>
         /* 기본 스타일 및 컬러셋 정의 (서브페이지의 세련된 톤 적용) */
         :root {
             --bg-color: #e8ecf3;
@@ -426,55 +427,55 @@
             background-color: #1e3a8a;
         }
     </style>
-    </head>
-    <body>
-
-    <header>
-        <h1>서울숲엘타워 지식산업센터</h1>
-        <p>관리 매뉴얼</p>
-    </header>
-    <main>
-            <p>본 자료는 내부직원 정보공유를 위해 만든 자료입니다.</p><br>
-
-     <!-- 기존 카드 섹션 -->
-    <div class="menu-grid horizontal-scroll" id="scrollMenu">
-        <a href="emergency_contact.html" class="menu-card">
-        <img src="images/fire_e.jpg" alt="정전시 비상연락망">
-        <div class="text">긴급 비상연락처</div>
-        <div class="text2">정전시/화재 긴급 발생시 연락처를 확인하세요</div>
-    </a>
-    <a href="ltower_tel.html" class="menu-card">
-        <img src="images/office_tel.jpg" alt="비상연락망">
-        <div class="text">관리실 /경비/미화 연락망</div>
-        <div class="text2">연락처를 확인하세요</div>
-    </a>
-    <a href="office_contact.html" class="menu-card">
-        <img src="images/emergency_tel.jpg" alt="비상연락망">
-        <div class="text">입주사 비상 연락망</div>
-        <div class="text2">입주사별 연락처를 확인하세요</div>
-    </a>
-        </div>
-    <!-- 🔵 하단 점 표시 -->
-    <div class="scroll-indicator">
-        <span class="dot active"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-    </div>
-    <br><br>
-        <!-- 통합검색 -->
-    <div class="integrated-search-box">
-        <div class="integrated-search-title">통합검색</div>
-        <div class="integrated-search-row">
-            <input
-                type="search"
-                id="mainIntegratedSearch"
-                placeholder="301호, 배수펌프, 스프링클러, 정전..."
-                autocomplete="off"
-                onkeydown="if(event.key==='Enter'){openIntegratedSearch();}">
-            <button type="button" onclick="openIntegratedSearch()">검색</button>
-        </div>
-    </div>
-     <!--
+<style>
+.pc-nav,.pc-heading{display:none} img{max-width:100%} a:focus-visible,button:focus-visible{outline:3px solid #5287e9;outline-offset:3px}
+@media(max-width:480px){.menu-grid.horizontal-scroll .menu-card,.menu-grid.horizontal-scroll .menu-card:first-child{min-width:min(300px,85vw);width:min(300px,85vw)}.menu-card img{max-width:100%;height:auto}.menu-grid.horizontal-scroll{scroll-snap-type:x mandatory}.menu-grid.horizontal-scroll .menu-card{scroll-snap-align:start}}
+@media(min-width:1000px){
+body{background:#f1f4f8;padding-left:230px}header{padding:23px 32px;text-align:left;box-shadow:none;background:#fff;color:#18317a;border-bottom:1px solid #dce3ed}header h1{font-size:25px;margin:0}header p{color:#64748b;font-size:14px}.pc-nav{display:block;position:fixed;inset:0 auto 0 0;width:230px;background:#18317a;color:#fff;padding:28px 16px;overflow:auto}.brand{font-size:24px;font-weight:800;padding:0 12px 24px}.brand small{display:block;font-size:12px;font-weight:400;color:#c4d2ef}.pc-nav a{display:block;color:#e4ecff;text-decoration:none;padding:12px;border-radius:8px;margin:3px 0;font-size:15px}.pc-nav a:hover,.pc-nav a:focus-visible{background:#ffffff20;color:white}.nav-divider{border-top:1px solid #ffffff30;margin:20px 10px}main{max-width:1600px;padding:24px 32px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}main>br,main>section>br{display:none}main>p{font-size:13px;color:#64748b}section{min-width:0;scroll-margin-top:20px}.pc-heading,.section-title{display:block;font-size:19px;color:#18317a;margin:0 0 12px}.menu-grid.horizontal-scroll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:14px;padding:0;margin:0}.menu-grid.horizontal-scroll .menu-card,.menu-grid.horizontal-scroll .menu-card:first-child{min-width:0;min-height:0;padding:18px 12px;border:1px solid #dce3ed;box-shadow:none;transform:none}.menu-card img{width:100%;height:130px;object-fit:contain}.menu-card .text{font-size:17px;padding:12px 0 4px}.menu-card .text2{font-size:13px}.scroll-indicator{display:none}.integrated-search-box{margin:0;padding:18px}.integrated-search-row{grid-template-columns:1fr 110px}#operations,#resources,#other{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#operations h2,#resources h2,#other .section-title{grid-column:1/-1;margin:0}.emergency-shortcut2,.emergency-shortcut3{margin:0;display:flex;align-items:center;justify-content:center;min-height:65px;font-size:16px}.banner,.banner-updated{height:100%;min-height:110px;padding:16px}.banner img{height:65px;width:150px}.banner-info-title{font-size:17px}.banner-info-sub{font-size:13px}#other .btn{margin:0;font-size:15px;padding:14px;min-height:58px;border-radius:9px}.copyright{margin:20px}.menu-card:hover{border-color:#7c9ac8!important}body>br{display:none}}
+@media(min-width:1450px){#operations,#other{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
+<body>
+<header>
+<h1>서울숲엘타워 지식산업센터</h1>
+<p>관리 매뉴얼</p>
+</header><aside class="pc-nav"><div class="brand">LTOWER <small>시설관리 · R001</small></div><nav aria-label="업무 메뉴"><a href="#contacts">비상 연락망</a><a href="#search-area">통합검색</a><a href="#operations">주요 업무</a><a href="#resources">전력 및 도면</a><a href="#other">기타 자료</a></nav><div class="nav-divider"></div><nav aria-label="바로가기"><a href="history.html">작업이력</a><a href="facility04/facility_input.html">보고서 작성</a><a href="facility04/facility_list.html">보고서 목록</a><a href="history_day.html">일일점검</a><a href="fireinpection/search.html">소방점검</a></nav></aside>
+<main>
+<p>본 자료는 내부직원 정보공유를 위해 만든 자료입니다.</p><br/>
+<!-- 기존 카드 섹션 -->
+<section id="contacts"><h2 class="pc-heading">비상 연락망</h2><div class="menu-grid horizontal-scroll" id="scrollMenu">
+<a class="menu-card" href="emergency_contact.html">
+<img alt="정전시 비상연락망" src="images/fire_e.jpg"/>
+<div class="text">긴급 비상연락처</div>
+<div class="text2">정전시/화재 긴급 발생시 연락처를 확인하세요</div>
+</a>
+<a class="menu-card" href="ltower_tel.html">
+<img alt="비상연락망" src="images/office_tel.jpg"/>
+<div class="text">관리실 /경비/미화 연락망</div>
+<div class="text2">연락처를 확인하세요</div>
+</a>
+<a class="menu-card" href="office_contact.html">
+<img alt="비상연락망" src="images/emergency_tel.jpg"/>
+<div class="text">입주사 비상 연락망</div>
+<div class="text2">입주사별 연락처를 확인하세요</div>
+</a>
+</div>
+<!-- 🔵 하단 점 표시 -->
+<div class="scroll-indicator">
+<span class="dot active"></span>
+<span class="dot"></span>
+<span class="dot"></span>
+</div></section>
+<br/><br/>
+<!-- 통합검색 -->
+<section id="search-area"><div class="integrated-search-box">
+<div class="integrated-search-title">통합검색</div>
+<div class="integrated-search-row">
+<input autocomplete="off" id="mainIntegratedSearch" onkeydown="if(event.key==='Enter'){openIntegratedSearch();}" placeholder="301호, 배수펌프, 스프링클러, 정전..." type="search"/>
+<button onclick="openIntegratedSearch()" type="button">검색</button>
+</div>
+</div></section>
+<!--
         <div class="section-title">가이드및 메뉴얼 기타</div>
            <div style="height: 1px; background-color: #ccc; margin: 20px 0;"></div><br>
         <div class="menu-grid">
@@ -507,88 +508,75 @@
             </a>
         </div><br>  
            -->
-         <br><br>
-         <a href="ltower001.html" class="emergency-shortcut2">🚨 돌발/계획 정전대응 매뉴얼</a>
-         <a href="history.html" class="emergency-shortcut2">작업이력 입력 / 조회 </a> 
-        <a href="facility04/facility_input.html" class="emergency-shortcut2">작업(공사)보고서 작성</a><br> 
-        <a href="history_day.html" class="emergency-shortcut3">일일점검일지 조회</a>
-        <a href="fireinpection/search.html" class="emergency-shortcut3">소방종합작동점검 보완지적 내역조회</a>
-         <!-- <a href="total_search.html" class="emergency-shortcut3">통합검색</a>  -->
-
-         
-    <br><br>
-<br>
-   <div> <a href="https://pp.kepco.co.kr/intro.do" class="banner">
-        <img src="images/powerplan.jpg" alt="파워플랜">
-       <span class="text-s">서울숲엘타워 <span class="text-s-blue">전기사용량정보</span>
-    </div></a> <br>
- <div>
-    <a href="cad_pdf_list.html" class="banner-updated">
-        <div class="banner-img-box">
-            <img src="images/pdf_down_b.png" alt="아이콘">
-        </div>
-        <div class="banner-info">
-            <div class="banner-info-title">
+<br/><br/>
+<section id="operations"><h2 class="pc-heading">주요 업무</h2><a class="emergency-shortcut2" href="ltower001.html">🚨 돌발/계획 정전대응 매뉴얼</a>
+<a class="emergency-shortcut2" href="history.html">작업이력 입력 / 조회 </a>
+<a class="emergency-shortcut2" href="facility04/facility_input.html">작업(공사)보고서 작성</a><br/>
+<a class="emergency-shortcut3" href="history_day.html">일일점검일지 조회</a>
+<a class="emergency-shortcut3" href="fireinpection/search.html">소방종합작동점검 보완지적 내역조회</a></section>
+<!-- <a href="total_search.html" class="emergency-shortcut3">통합검색</a>  -->
+<br/><br/>
+<br/>
+<section id="resources"><h2 class="pc-heading">전력 및 도면</h2><div> <a class="banner" href="https://pp.kepco.co.kr/intro.do">
+<img alt="파워플랜" src="images/powerplan.jpg"/>
+<span class="text-s">서울숲엘타워 <span class="text-s-blue">전기사용량정보</span>
+</span></a></div> <br/>
+<div>
+<a class="banner-updated" href="cad_pdf_list.html">
+<div class="banner-img-box">
+<img alt="아이콘" src="images/pdf_down_b.png"/>
+</div>
+<div class="banner-info">
+<div class="banner-info-title">
                 전기/소방/기계/통신 도면
             </div>
-            <div class="banner-info-sub">pdf파일 도면을 다운로드받을수 있음. </div>
-        </div>
+<div class="banner-info-sub">pdf파일 도면을 다운로드받을수 있음. </div>
+</div>
+</a>
+</div></section>
+<br/><br/>
+<section id="other"><div class="section-title">기타 자료</div>
+<!-- 1. 링크  -->
+<a class="btn btn-history" href="ltower_info.html" rel="noopener" target="_blank">
+<!--<span>🟢</span>--> 서울숲엘타워 시설현황 및 수전설비정보
     </a>
-</div>    
-        <br><br>
-    <div class="section-title">기타 자료</div>
-
-    <!-- 1. 링크  -->
-    
-    <a href="ltower_info.html" target="_blank" rel="noopener" class="btn btn-history">
-        <!--<span>🟢</span>--> 서울숲엘타워 시설현황 및 수전설비정보
-    </a>
-             <a href="https://docs.google.com/gview?embedded=1&url=https://ltower2118.github.io/resource/06.pdf" target="_blank" rel="noopener" class="btn btn-history">
-        <!--<span>🟢</span>-->  방재실 화재수신반 대응방법
+<a class="btn btn-history" href="https://docs.google.com/gview?embedded=1&amp;url=https://ltower2118.github.io/resource/06.pdf" rel="noopener" target="_blank">
+<!--<span>🟢</span>-->  방재실 화재수신반 대응방법
         </a>
-                  <a href="warehouse.html" class="btn btn-pdf">
-        <!--<span>📕</span>-->  창고사용현황
+<a class="btn btn-pdf" href="warehouse.html">
+<!--<span>📕</span>-->  창고사용현황
     </a>
-            <a href="parking_manual.html" class="btn btn-pdf">
-        <!--<span>📕</span>-->  무인주차 영수증교체방법
+<a class="btn btn-pdf" href="parking_manual.html">
+<!--<span>📕</span>-->  무인주차 영수증교체방법
     </a>
-                    <a href="qna.html" class="btn btn-pdf">
-        <!--<span>📕</span>-->  무인주차 Q&A
+<a class="btn btn-pdf" href="qna.html">
+<!--<span>📕</span>-->  무인주차 Q&amp;A
     </a>
-        
-    <a href="ltower_parking.html" class="btn btn-history">
-        <!--<span>🟢</span>--> 무인주차시스템 결제관련
+<a class="btn btn-history" href="ltower_parking.html">
+<!--<span>🟢</span>--> 무인주차시스템 결제관련
     </a>
-    <a href="blackout_safety.html" class="btn btn-pdf">
-        <!--<span>📕</span>-->  정전시 메뉴얼
+<a class="btn btn-pdf" href="blackout_safety.html">
+<!--<span>📕</span>-->  정전시 메뉴얼
     </a>
-
-    <a href="emergency_brodcast.html" class="btn btn-history">
-        <!--<span>🟢</span>-->  비상방송 멘트
+<a class="btn btn-history" href="emergency_brodcast.html">
+<!--<span>🟢</span>-->  비상방송 멘트
     </a>
-
-     <a href="https://docs.google.com/gview?embedded=1&url=https://ltower2118.github.io/resource/network_list.pdf" target="_blank" rel="noopener" class="btn btn-history">
-        <!--<span>🟢</span>--> 내부네트워크 구성
+<a class="btn btn-history" href="https://docs.google.com/gview?embedded=1&amp;url=https://ltower2118.github.io/resource/network_list.pdf" rel="noopener" target="_blank">
+<!--<span>🟢</span>--> 내부네트워크 구성
     </a>
-
-    <a href="facility_day.html" class="btn btn-history">
-        <!--<span>🟢</span>--> 2016년~2025년 업무점검일지
+<a class="btn btn-history" href="facility_day.html">
+<!--<span>🟢</span>--> 2016년~2025년 업무점검일지
     </a>
-      <a href="https://docs.google.com/gview?embedded=1&url=https://ltower2118.github.io/resource/fire_exting.pdf" target="_blank" rel="noopener" class="btn btn-history">
+<a class="btn btn-history" href="https://docs.google.com/gview?embedded=1&amp;url=https://ltower2118.github.io/resource/fire_exting.pdf" rel="noopener" target="_blank">
       소화기관리</a>
-    <!--<a href="https://docs.google.com/gview?embedded=1&url=https://ltower2118.github.io/resource/18.pdf" class="btn btn-history">
-        <span>🟢</span>주차관제 경광등 설비 계통도 >--> 
-  
-       
-      <a href="eps_status.html" class="btn btn-history">
+<!--<a href="https://docs.google.com/gview?embedded=1&url=https://ltower2118.github.io/resource/18.pdf" class="btn btn-history">
+        <span>🟢</span>주차관제 경광등 설비 계통도 >-->
+<a class="btn btn-history" href="eps_status.html">
        EPS실 장비현황
-    </a>
-   <br><br><br>
-    
-
-
-    </main>
-      <br><br><br><div class="copyright">Made by ai & ha you sin</div><br>
+    </a></section>
+<br/><br/><br/>
+</main>
+<br/><br/><br/><div class="copyright">Made by ai &amp; ha you sin</div><br/>
 </body>
 </html>
 <script>
@@ -624,6 +612,7 @@ window.addEventListener('load', () => {
 scrollMenu.addEventListener('scroll', () => {
     const scrollLeft = scrollMenu.scrollLeft;
     const maxScroll = scrollMenu.scrollWidth - scrollMenu.clientWidth;
+    if(maxScroll <= 0) return;
     const ratio = scrollLeft / maxScroll;
     const activeIndex = Math.round(ratio * (dots.length - 1));
     
@@ -640,7 +629,7 @@ dots.forEach((dot, index) => {
     dot.dataset.index = index;
     dot.addEventListener('click', () => {
         const targetCard = cards[index];
-        const offsetLeft = targetCard.offsetLeft;
+        const offsetLeft = targetCard.getBoundingClientRect().left - scrollMenu.getBoundingClientRect().left + scrollMenu.scrollLeft;
         scrollMenu.scrollTo({
             left: offsetLeft,
             behavior: 'smooth'
