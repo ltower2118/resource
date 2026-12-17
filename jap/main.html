@@ -767,11 +767,20 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 .editor-bottom button{min-height:48px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;font-weight:850;font-size:15px}.editor-bottom .primary{background:var(--main);border-color:var(--main);color:#fff}
 .editor-save-status{min-height:20px;margin:6px 2px;font-size:12px;color:#64748b}.editor-save-status.error{color:#dc2626;font-weight:750}.editor-save-status.ok{color:#15803d;font-weight:750}
 #editor .memo-editor{max-height:none;min-height:300px}
+
+#viewInkToolbar{display:none!important}.memo-view-svg{pointer-events:none!important}
+.editor-ink-toolbar{position:sticky;top:0;z-index:12;display:flex;flex-wrap:wrap;gap:5px;padding:7px 6px;margin:0 0 7px;border:1px solid #dbe1e8;border-radius:11px;background:rgba(248,250,252,.97)}
+.editor-ink-toolbar button,.editor-ink-toolbar select{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:850}
+.editor-ink-toolbar button.active{background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}.editor-ink-toolbar button.hl.active{background:#fff59d;border-color:#f4d03f;color:#5b4a00}
+.editor-ink-settings{display:none;width:100%;gap:7px;align-items:center;flex-wrap:wrap;padding:5px 2px}.editor-ink-settings.show{display:flex}.editor-ink-settings label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800}.editor-ink-settings input[type=color]{width:34px;height:28px}.editor-ink-settings input[type=range]{width:100px}.editor-ink-status{width:100%;font-size:10px;color:#64748b}
+#memoEditInkWrap{position:relative;width:100%;min-height:320px}#memoEditor{position:relative;z-index:1;min-height:320px!important;overflow:visible!important;max-height:none!important}#memoEditSvg{position:absolute;left:0;top:0;z-index:4;width:100%;height:100%;overflow:visible;pointer-events:none;touch-action:none}#memoEditInkWrap.ink-active #memoEditSvg{pointer-events:auto}
+.editor-float-nav{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;pointer-events:none}.editor-float-nav button{pointer-events:auto;width:44px;height:44px;border:1px solid #cbd5e1;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.14);font-size:22px;font-weight:900}
+.longpress-edit{position:fixed;z-index:95;display:none;border:1px solid #93c5fd;border-radius:10px;background:#fff;color:#1d4ed8;padding:9px 12px;font-size:13px;font-weight:900;box-shadow:0 8px 26px rgba(0,0,0,.2)}.longpress-edit.show{display:block}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어62</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어63</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -789,50 +798,6 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 <div id="cardType" class="type"></div><button id="favoriteBtn" type="button" class="favorite-btn" onclick="toggleFavorite(event)" aria-label="즐겨찾기">☆</button><button id="rememberBtn" class="remember-btn" type="button" onclick="toggleRemember(event)">Remember</button><div id="cardJp" class="jp"></div><div id="cardReading" class="reading study-hidden"></div>
 <div id="answer" class="answer">
 <div id="cardKo" class="ko"></div>
-<div id="viewInkToolbar" class="view-ink-toolbar">
-  <button id="viewInkScrollBtn" type="button" class="active" onclick="setViewInkTool('scroll')">☝ 스크롤</button>
-  <button id="viewInkPenBtn" type="button" onclick="setViewInkTool('pen')">✏️ 펜</button>
-  <button id="viewInkHighlightBtn" class="hl" type="button" onclick="setViewInkTool('highlight')">🖍 형광</button>
-  <button id="viewInkEraserBtn" type="button" onclick="setViewInkTool('eraser')">🧽 지우개</button>
-  <button type="button" onclick="undoViewInk()">↶</button>
-  <button type="button" onclick="clearViewInk()">🗑</button>
-
-  <div id="penSettings" class="ink-tool-settings">
-    <label>굵기
-      <select id="viewPenWidth" onchange="setViewPenWidth(this.value)">
-        <option value="1.5">1 아주얇게</option>
-        <option value="2.5">2 얇게</option>
-        <option value="4" selected>3 보통</option>
-        <option value="6">4 굵게</option>
-        <option value="9">5 아주굵게</option>
-      </select>
-    </label>
-    <label>펜색
-      <input id="viewInkPenColor" type="color" value="#1f2937" onchange="setViewPenColor(this.value)">
-    </label>
-  </div>
-
-  <div id="highlightSettings" class="ink-tool-settings">
-    <label>굵기
-      <select id="viewHighlightWidth" onchange="setViewHighlightWidth(this.value)">
-        <option value="5">1 얇게</option>
-        <option value="7">2</option>
-        <option value="9" selected>3 보통</option>
-        <option value="12">4</option>
-        <option value="16">5 굵게</option>
-      </select>
-    </label>
-    <label>형광색
-      <input id="viewInkHighlightColor" type="color" value="#ffe94d" onchange="setViewHighlightColor(this.value)">
-    </label>
-    <label>투명도
-      <input id="viewHighlightOpacity" type="range" min="10" max="90" step="5" value="38" oninput="setViewHighlightOpacity(this.value)">
-      <span id="viewHighlightOpacityValue" class="opacity-value">38%</span>
-    </label>
-  </div>
-
-  <div id="viewInkStatus" class="view-ink-status">손가락=스크롤 · S펜으로 필기하려면 펜/형광을 선택</div>
-</div>
 <div id="cardMemo" class="memo">
   <div id="memoInkWrap" class="memo-ink-wrap">
     <div id="cardMemoText" class="memo-ink-text"></div>
@@ -847,6 +812,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div></div></main>
 </div>
 
+<button id="longPressEdit" class="longpress-edit" type="button" onclick="openLongPressEdit()">✏️ 수정하기</button>
 <div id="selectTools" class="select-tools hidden">
   <button type="button" onclick="speakSelected()">🔊 발음</button>
   <button type="button" onclick="lookupSelected()">あ 히라가나·뜻</button>
@@ -935,13 +901,22 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 <button type="button" class="memo-tool-btn" onmousedown="event.preventDefault()" onclick="memoClearHighlight()">형광 제거</button>
 <button type="button" class="memo-tool-btn" onmousedown="event.preventDefault()" onclick="memoInsertImage()">🖼 이미지</button>
 </div>
+<div id="editorInkToolbar" class="editor-ink-toolbar">
+<button id="editorInkScrollBtn" type="button" class="active" onclick="setEditorInkTool('scroll')">☝ 스크롤</button>
+<button id="editorInkPenBtn" type="button" onclick="setEditorInkTool('pen')">✏️ 펜</button>
+<button id="editorInkHighlightBtn" class="hl" type="button" onclick="setEditorInkTool('highlight')">🖍 형광</button>
+<button id="editorInkEraserBtn" type="button" onclick="setEditorInkTool('eraser')">🧽 지우개</button>
+<button type="button" onclick="undoEditorInk()">↶</button><button type="button" onclick="clearEditorInk()">🗑</button>
+<div id="editorPenSettings" class="editor-ink-settings"><label>굵기 <select onchange="editorPenWidth=Number(this.value)"><option value="1.5">1</option><option value="2.5">2</option><option value="4" selected>3</option><option value="6">4</option><option value="9">5</option></select></label><label>펜색 <input type="color" value="#1f2937" onchange="editorPenColor=this.value"></label></div>
+<div id="editorHighlightSettings" class="editor-ink-settings"><label>굵기 <select onchange="editorHighlightWidth=Number(this.value)"><option value="5">1</option><option value="7">2</option><option value="9" selected>3</option><option value="12">4</option><option value="16">5</option></select></label><label>색 <input type="color" value="#ffe94d" onchange="editorHighlightColor=this.value"></label><label>투명도 <input type="range" min="10" max="90" step="5" value="38" oninput="editorHighlightOpacity=Number(this.value)/100"></label></div>
+<div id="editorInkStatus" class="editor-ink-status">손가락=스크롤 · S펜 도구를 선택하세요</div></div>
 <div id="memoEditInkWrap" class="memo-edit-ink-wrap"><div id="memoEditor" class="memo-editor" contenteditable="true"></div><svg id="memoEditSvg" class="memo-edit-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div class="memo-help">글자를 선택해 B/형광펜을 적용할 수 있습니다. 이미지 URL 삽입과 기존 S펜 필기 표시를 지원합니다.</div>
 <div class="memo-edit-ink-note">※ 그림 필기의 추가·지우기는 View 화면에서 합니다.</div>
 </div>
 <div id="editorSaveStatus" class="editor-save-status"></div>
 </div></div>
-<footer class="editor-bottom"><button type="button" onclick="closeEditor()">취소</button><button id="saveCardBtn" class="primary" type="submit">저장</button></footer>
+<div class="editor-float-nav"><button type="button" onclick="closeEditor()">←</button><button type="button" onclick="editorScrollTop()">↑</button></div><footer class="editor-bottom"><button type="button" onclick="closeEditor()">취소</button><button id="saveCardBtn" class="primary" type="submit">저장</button></footer>
 </form></dialog>
 
 <div id="imageViewer" class="image-viewer" aria-hidden="true">
@@ -1931,7 +1906,7 @@ let viewInkDrawing=false;
 let viewInkCurrent=null;
 let viewInkPointerId=null;
 let viewInkSaveTimer=null;
-let editorPenData='';
+let editorPenData='';editorInkStrokes=[];
 
 function setViewInkTool(tool){
  viewInkTool=tool;
@@ -2096,35 +2071,32 @@ function commitViewInkLocal(){
 }
 
 
-function renderEditorInk(raw=''){
- const svg=$('memoEditSvg'),wrap=$('memoEditInkWrap'),editor=$('memoEditor');
- if(!svg||!wrap||!editor)return;
-
- const strokes=parseViewInk(raw);
- const w=Math.max(1,editor.clientWidth);
- const h=Math.max(1,editor.scrollHeight,editor.clientHeight);
- // 수정창도 텍스트 높이만 사용해 필기 때문에 여백이 생기지 않게 함
- svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
- svg.setAttribute('preserveAspectRatio','none');
- svg.style.height=h+'px';
- svg.innerHTML='';
-
- strokes.forEach(st=>{
-   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-   path.setAttribute('d',pathFromNormPoints(st.p,w,h));
-   if(st.t==='highlight'){
-     path.setAttribute('stroke',st.c||'#ffe94d');
-     path.setAttribute('stroke-width',String(st.w||9));
-     path.setAttribute('stroke-opacity',String(Number.isFinite(Number(st.o))?Number(st.o):.38));
-     path.style.mixBlendMode='multiply';
-   }else{
-     path.setAttribute('stroke',st.c||'#1f2937');
-     path.setAttribute('stroke-width',String(st.w||4));
-     path.setAttribute('stroke-opacity',String(Number.isFinite(Number(st.o))?Number(st.o):.92));
-   }
-   svg.appendChild(path);
- });
+let editorInkTool='scroll',editorInkStrokes=[],editorInkDrawing=false,editorInkCurrent=null,editorInkPointerId=null;
+let editorPenWidth=4,editorPenColor='#1f2937',editorHighlightWidth=9,editorHighlightColor='#ffe94d',editorHighlightOpacity=.38;
+function setEditorInkTool(tool){
+ editorInkTool=tool;$('memoEditInkWrap').classList.toggle('ink-active',tool!=='scroll');
+ ['Scroll','Pen','Highlight','Eraser'].forEach(n=>$('editorInk'+n+'Btn')?.classList.remove('active'));
+ const m={scroll:'Scroll',pen:'Pen',highlight:'Highlight',eraser:'Eraser'};$('editorInk'+m[tool]+'Btn')?.classList.add('active');
+ $('editorPenSettings').classList.toggle('show',tool==='pen');$('editorHighlightSettings').classList.toggle('show',tool==='highlight');
 }
+function getEditorInkSize(){const e=$('memoEditor');return {w:Math.max(1,e.clientWidth),h:Math.max(320,e.scrollHeight,e.clientHeight)}}
+function renderEditorInk(raw){
+ if(raw!==undefined)editorInkStrokes=parseViewInk(raw);
+ const svg=$('memoEditSvg'),z=getEditorInkSize();$('memoEditInkWrap').style.minHeight=z.h+'px';svg.setAttribute('viewBox',`0 0 ${z.w} ${z.h}`);svg.style.height=z.h+'px';svg.innerHTML='';
+ editorInkStrokes.forEach((st,i)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',pathFromNormPoints(st.p,z.w,z.h));p.dataset.index=i;if(st.t==='highlight'){p.setAttribute('stroke',st.c||'#ffe94d');p.setAttribute('stroke-width',String(st.w||9));p.setAttribute('stroke-opacity',String(Number.isFinite(Number(st.o))?Number(st.o):.38));p.style.mixBlendMode='multiply'}else{p.setAttribute('stroke',st.c||'#1f2937');p.setAttribute('stroke-width',String(st.w||4));p.setAttribute('stroke-opacity','.92')}svg.appendChild(p)});
+ editorPenData=JSON.stringify({v:2,strokes:editorInkStrokes});
+}
+function editorInkPoint(e){const r=$('memoEditSvg').getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)))]}
+function eraseEditorInkAt(pt){const z=getEditorInkSize(),px=pt[0]*z.w,py=pt[1]*z.h;let bi=-1,bd=Infinity;editorInkStrokes.forEach((st,i)=>{const q=(st.p||[]).map(x=>[x[0]*z.w,x[1]*z.h]);for(let j=1;j<q.length;j++){const d=distanceToSegment(px,py,q[j-1][0],q[j-1][1],q[j][0],q[j][1]);if(d<bd){bd=d;bi=i}}});if(bi>=0&&bd<24){editorInkStrokes.splice(bi,1);renderEditorInk()}}
+function undoEditorInk(){if(editorInkStrokes.length){editorInkStrokes.pop();renderEditorInk()}}
+function clearEditorInk(){if(editorInkStrokes.length&&confirm('이 카드의 필기를 모두 지울까요?')){editorInkStrokes=[];renderEditorInk()}}
+function editorScrollTop(){document.querySelector('.editor-scroll')?.scrollTo({top:0,behavior:'smooth'})}
+const memoEditSvg=$('memoEditSvg');
+memoEditSvg.addEventListener('pointerdown',e=>{if(e.pointerType!=='pen')return;e.preventDefault();e.stopPropagation();const pt=editorInkPoint(e);if(editorInkTool==='eraser'){eraseEditorInkAt(pt);return}if(editorInkTool!=='pen'&&editorInkTool!=='highlight')return;editorInkDrawing=true;editorInkPointerId=e.pointerId;editorInkCurrent=editorInkTool==='highlight'?{t:'highlight',w:editorHighlightWidth,c:editorHighlightColor,o:editorHighlightOpacity,p:[pt]}:{t:'pen',w:editorPenWidth,c:editorPenColor,o:.92,p:[pt]};editorInkStrokes.push(editorInkCurrent);renderEditorInk()});
+memoEditSvg.addEventListener('pointermove',e=>{if(!editorInkDrawing||e.pointerType!=='pen'||e.pointerId!==editorInkPointerId)return;e.preventDefault();const pt=editorInkPoint(e),a=editorInkCurrent.p,l=a[a.length-1];if(Math.hypot(pt[0]-l[0],pt[1]-l[1])<.003)return;a.push([Math.round(pt[0]*10000)/10000,Math.round(pt[1]*10000)/10000]);renderEditorInk()});
+function finishEditorInk(e){if(!editorInkDrawing||e?.pointerType!=='pen')return;editorInkDrawing=false;editorInkPointerId=null;editorInkCurrent=null;renderEditorInk()}
+memoEditSvg.addEventListener('pointerup',finishEditorInk);memoEditSvg.addEventListener('pointercancel',finishEditorInk);
+
 
 function scheduleViewInkSave(){
  clearTimeout(viewInkSaveTimer);
@@ -2262,7 +2234,15 @@ function restoreSwipeCards(){
  nextPreview.style.transform='translateX(105%)';
 }
 
+let longPressTimer=null,longPressX=0,longPressY=0,longPressTriggered=false;
+function hideLongPressEdit(){$('longPressEdit')?.classList.remove('show')}
+function showLongPressEdit(x,y){const b=$('longPressEdit');b.style.left=Math.min(innerWidth-125,Math.max(8,x+15))+'px';b.style.top=Math.min(innerHeight-55,Math.max(8,y-18))+'px';b.classList.add('show')}
+function openLongPressEdit(){hideLongPressEdit();editCurrent()}
+function startLongPress(e){if(e.pointerType==='pen'||e.target.closest('a,iframe,img,button'))return;longPressTriggered=false;longPressX=e.clientX;longPressY=e.clientY;clearTimeout(longPressTimer);longPressTimer=setTimeout(()=>{longPressTriggered=true;dragging=false;showLongPressEdit(longPressX,longPressY)},650)}
+function cancelLongPress(){clearTimeout(longPressTimer)}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#longPressEdit'))hideLongPressEdit()});
 flash.addEventListener('pointerdown',e=>{
+ startLongPress(e);
  if(e.target.closest('a,iframe,img.memo-image,.memo-youtube,.image-viewer'))return;
  if((e.pointerType==='pen'&&viewInkTool!=='scroll')||e.target.closest('.view-ink-toolbar'))return;
  if(animating||!viewCards.length)return;
@@ -2272,6 +2252,7 @@ flash.addEventListener('pointerdown',e=>{
 });
 
 flash.addEventListener('pointermove',e=>{
+ if(Math.hypot(e.clientX-longPressX,e.clientY-longPressY)>10)cancelLongPress();
  if(!dragging)return;
  const dx=e.clientX-startX,dy=e.clientY-startY;
  if(!moved&&Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){
@@ -2285,6 +2266,7 @@ flash.addEventListener('pointermove',e=>{
 });
 
 flash.addEventListener('pointerup',()=>{
+ cancelLongPress();if(longPressTriggered){longPressTriggered=false;return;}
  if(!dragging)return;
  dragging=false;
  const threshold=Math.min(90,flash.clientWidth*.16);
@@ -2298,6 +2280,7 @@ flash.addEventListener('pointerup',()=>{
 });
 
 flash.addEventListener('pointercancel',()=>{
+ cancelLongPress();longPressTriggered=false;
  dragging=false;
  restoreSwipeCards();
 });
@@ -2553,7 +2536,7 @@ async function saveCard(e){
     ko:$('ko').value.trim(),
     memo:getMemoHtml(),
     // 수정 저장 시 View의 S펜/형광 데이터를 절대 빈 값으로 덮지 않음
-    penData:String(existingCard?.penData||editorPenData||'')
+    penData:JSON.stringify({v:2,strokes:editorInkStrokes})
   };
 
   if(!card.jp&&!card.reading&&!card.ko&&!plainMemoText(card.memo).trim()){
@@ -2669,10 +2652,6 @@ $('search').addEventListener('input',()=>{current=0;applyFilter(true)});
 $('filter').addEventListener('change',()=>{current=0;applyFilter(true);saveStudyState()});
 
 
-$('memoEditor').addEventListener('scroll',()=>{
- const svg=$('memoEditSvg');
- if(svg)svg.style.transform=`translateY(${-$('memoEditor').scrollTop}px)`;
-});
 window.addEventListener('resize',()=>{
  if($('editor')?.open)renderEditorInk(editorPenData);
 });
