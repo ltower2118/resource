@@ -917,11 +917,19 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
   -webkit-user-select:none;
   touch-action:none;
 }
+
+.image-viewer{overflow:hidden!important}
+.image-viewer img{
+ transform-origin:center center;
+ transition:transform .12s ease-out;
+ will-change:transform;
+}
+.image-viewer.zooming img{transition:none}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R68.4</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R68.5</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -1066,7 +1074,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R68.4';
+const APP_VERSION='R68.5';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -1303,7 +1311,23 @@ function normalizeMemoImageUrl(value=''){
 }
 
 
-function chooseDriveImage(){$('driveImageInput').click()}
+let memoImageInsertRange=null;
+function saveMemoImageInsertRange(){
+ const editor=$('memoEditor'),sel=window.getSelection();
+ if(sel&&sel.rangeCount){
+   const r=sel.getRangeAt(0);
+   if(editor.contains(r.commonAncestorContainer)){memoImageInsertRange=r.cloneRange();return}
+ }
+ // 선택이 없으면 메모 맨 끝
+ const r=document.createRange();r.selectNodeContents(editor);r.collapse(false);memoImageInsertRange=r;
+}
+function restoreMemoImageInsertRange(){
+ const editor=$('memoEditor');editor.focus();
+ const sel=window.getSelection();sel.removeAllRanges();
+ if(memoImageInsertRange)sel.addRange(memoImageInsertRange);
+ else{const r=document.createRange();r.selectNodeContents(editor);r.collapse(false);sel.addRange(r)}
+}
+function chooseDriveImage(){saveMemoImageInsertRange();$('driveImageInput').click()}
 function fileToDataUrl(file){
  return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=reject;r.readAsDataURL(file)});
 }
@@ -1431,8 +1455,23 @@ async function uploadDriveImage(input){
      replaceDriveTarget=null;
      if(oldId){try{await saveRequest('imageDelete',{fileId:oldId})}catch(_){}}
    }else{
-     $('memoEditor').focus();
-     document.execCommand('insertHTML',false,html);
+     restoreMemoImageInsertRange();
+     const sel=window.getSelection();
+     const range=sel&&sel.rangeCount?sel.getRangeAt(0):null;
+     if(range){
+       range.deleteContents();
+       const temp=document.createElement('div');temp.innerHTML=html;
+       const frag=document.createDocumentFragment();
+       let node,last=null;
+       while((node=temp.firstChild)){last=frag.appendChild(node)}
+       range.insertNode(frag);
+       if(last){
+         const after=document.createRange();after.setStartAfter(last);after.collapse(true);
+         sel.removeAllRanges();sel.addRange(after);memoImageInsertRange=after.cloneRange();
+       }
+     }else{
+       $('memoEditor').insertAdjacentHTML('beforeend',html);
+     }
    }
 
    st.textContent='✓ 이미지 최적화·업로드 완료 · '+formatBytes(opt.optimizedBytes)+(opt.width?' · '+opt.width+'×'+opt.height:'');
@@ -1468,37 +1507,70 @@ function memoInsertImage(){
  document.execCommand('insertHTML',false,html);
 }
 
+let imageZoom=1,imagePanX=0,imagePanY=0;
+let imageTouches=new Map(),imagePinchStart=0,imageZoomStart=1,imagePanStart=null,imageLastTap=0;
+
+function applyImageTransform(){
+ const img=$('imageViewerImg');
+ img.style.transform=`translate(${imagePanX}px,${imagePanY}px) scale(${imageZoom})`;
+}
+function resetImageZoom(){
+ imageZoom=1;imagePanX=0;imagePanY=0;imageTouches.clear();applyImageTransform();
+}
 function openMemoImage(src){
- const url=String(src||'').trim();
- if(!url)return;
+ const url=String(src||'').trim();if(!url)return;
  const viewer=$('imageViewer'),img=$('imageViewerImg');
- img.src=url;
- viewer.classList.add('show');
- viewer.setAttribute('aria-hidden','false');
+ resetImageZoom();img.src=url;viewer.classList.add('show');viewer.setAttribute('aria-hidden','false');
  document.body.style.overflow='hidden';
 }
 function closeMemoImage(){
  const viewer=$('imageViewer'),img=$('imageViewerImg');
- viewer.classList.remove('show');
- viewer.setAttribute('aria-hidden','true');
- img.removeAttribute('src');
- document.body.style.overflow='';
+ viewer.classList.remove('show');viewer.classList.remove('zooming');viewer.setAttribute('aria-hidden','true');
+ img.removeAttribute('src');resetImageZoom();document.body.style.overflow='';
 }
-
-/* R68.4: 본문 메모의 모든 이미지는 터치/클릭 시 전체화면 확대 */
-$('cardMemoText').addEventListener('click',e=>{
- const img=e.target.closest('img');
- if(!img)return;
- e.preventDefault();
- e.stopPropagation();
- openMemoImage(img.currentSrc||img.src);
+function touchDistance(){
+ const a=[...imageTouches.values()];if(a.length<2)return 0;
+ return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+}
+const imageViewerImg=$('imageViewerImg');
+imageViewerImg.addEventListener('pointerdown',e=>{
+ e.preventDefault();e.stopPropagation();
+ imageViewerImg.setPointerCapture?.(e.pointerId);
+ imageTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ $('imageViewer').classList.add('zooming');
+ if(imageTouches.size===2){imagePinchStart=touchDistance();imageZoomStart=imageZoom}
+ else if(imageTouches.size===1){imagePanStart={x:e.clientX,y:e.clientY,panX:imagePanX,panY:imagePanY}}
 });
-$('cardMemoText').addEventListener('pointerup',e=>{
- const img=e.target.closest('img');
- if(!img)return;
- e.preventDefault();
- e.stopPropagation();
- openMemoImage(img.currentSrc||img.src);
+imageViewerImg.addEventListener('pointermove',e=>{
+ if(!imageTouches.has(e.pointerId))return;
+ e.preventDefault();imageTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(imageTouches.size>=2&&imagePinchStart>0){
+   imageZoom=Math.max(1,Math.min(5,imageZoomStart*(touchDistance()/imagePinchStart)));
+   if(imageZoom===1){imagePanX=0;imagePanY=0}applyImageTransform();
+ }else if(imageTouches.size===1&&imageZoom>1&&imagePanStart){
+   imagePanX=imagePanStart.panX+(e.clientX-imagePanStart.x);
+   imagePanY=imagePanStart.panY+(e.clientY-imagePanStart.y);applyImageTransform();
+ }
+});
+function endImagePointer(e){
+ imageTouches.delete(e.pointerId);
+ if(imageTouches.size<2){imagePinchStart=0;imageZoomStart=imageZoom}
+ if(imageTouches.size===1){
+   const v=[...imageTouches.values()][0];imagePanStart={x:v.x,y:v.y,panX:imagePanX,panY:imagePanY};
+ }else imagePanStart=null;
+ $('imageViewer').classList.toggle('zooming',imageTouches.size>0);
+}
+imageViewerImg.addEventListener('pointerup',endImagePointer);
+imageViewerImg.addEventListener('pointercancel',endImagePointer);
+imageViewerImg.addEventListener('dblclick',e=>{
+ e.preventDefault();e.stopPropagation();
+ if(imageZoom>1)resetImageZoom();else{imageZoom=2.5;imagePanX=0;imagePanY=0;applyImageTransform()}
+});
+
+/* R68.5: 본문 메모 이미지 터치 → 전체화면 */
+$('cardMemoText').addEventListener('click',e=>{
+ const img=e.target.closest('img');if(!img)return;
+ e.preventDefault();e.stopPropagation();openMemoImage(img.currentSrc||img.src);
 });
 
 function getYouTubeVideoId(value=''){
