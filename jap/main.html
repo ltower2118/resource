@@ -776,11 +776,35 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 #memoEditInkWrap{position:relative;width:100%;min-height:320px}#memoEditor{position:relative;z-index:1;min-height:320px!important;overflow:visible!important;max-height:none!important}#memoEditSvg{position:absolute;left:0;top:0;z-index:4;width:100%;height:100%;overflow:visible;pointer-events:none;touch-action:none}#memoEditInkWrap.ink-active #memoEditSvg{pointer-events:auto}
 .editor-float-nav{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;pointer-events:none}.editor-float-nav button{pointer-events:auto;width:44px;height:44px;border:1px solid #cbd5e1;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.14);font-size:22px;font-weight:900}
 .longpress-edit{position:fixed;z-index:95;display:none;border:1px solid #93c5fd;border-radius:10px;background:#fff;color:#1d4ed8;padding:9px 12px;font-size:13px;font-weight:900;box-shadow:0 8px 26px rgba(0,0,0,.2)}.longpress-edit.show{display:block}
+
+/* ===== R64 통합 편집툴 + Drive 이미지 ===== */
+.editor-unified-toolbar{
+ position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;
+ padding:7px 8px;margin:0 0 8px;background:rgba(248,250,252,.97);
+ border:1px solid #dbe1e8;border-radius:12px;backdrop-filter:blur(10px);
+ overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch
+}
+.editor-unified-toolbar button{
+ flex:0 0 auto;width:38px;height:38px;border:1px solid #cbd5e1;border-radius:10px;
+ background:#fff;color:#334155;font-size:16px;font-weight:850;padding:0
+}
+.editor-unified-toolbar button.active{background:#e8f1ff;border-color:#7cb4f5;color:#1659a7}
+.editor-unified-toolbar .tool-sep{flex:0 0 1px;height:26px;background:#dbe1e8;margin:0 1px}
+.editor-tool-pop{
+ position:sticky;top:54px;z-index:29;display:none;gap:8px;align-items:center;flex-wrap:wrap;
+ padding:7px 9px;margin:-4px 0 8px;background:#fff;border:1px solid #dbe1e8;border-radius:10px
+}
+.editor-tool-pop.show{display:flex}.editor-tool-pop label{font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px}
+.editor-tool-pop input[type=color]{width:34px;height:28px;padding:0}.editor-tool-pop input[type=range]{width:100px}
+.drive-image-card{position:relative;display:block;max-width:100%;margin:10px auto;border-radius:12px;border:1px solid #e5e7eb}
+.drive-image-wrap{position:relative;margin:10px 0}.memo .drive-image-actions{display:none}.memo-editor .drive-image-actions{display:flex;justify-content:center;gap:6px;margin-top:5px}
+.drive-image-actions button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:800}
+.drive-upload-status{font-size:11px;color:#64748b;margin:5px 0}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어63.2</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어64</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -895,24 +919,26 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 <div class="field"><label>읽는 법</label><input id="reading" placeholder="예: 니혼고"></div>
 <div class="field"><label>한국어 뜻</label><input id="ko" placeholder="예: 일본어"></div>
 <div class="field"><label>메모</label>
-<div class="memo-toolbar">
-<button type="button" class="memo-tool-btn bold" onmousedown="event.preventDefault()" onclick="memoBold()"><b>B</b></button>
-<button type="button" class="memo-tool-btn highlight" onmousedown="event.preventDefault()" onclick="memoHighlight()">🖍 형광펜</button>
-<button type="button" class="memo-tool-btn" onmousedown="event.preventDefault()" onclick="memoClearHighlight()">형광 제거</button>
-<button type="button" class="memo-tool-btn" onmousedown="event.preventDefault()" onclick="memoInsertImage()">🖼 이미지</button>
+<div id="editorUnifiedToolbar" class="editor-unified-toolbar">
+<button type="button" title="굵게" onpointerdown="event.preventDefault()" onclick="memoBold()"><b>B</b></button>
+<button type="button" title="텍스트 형광" onpointerdown="event.preventDefault()" onclick="memoHighlight()">▰</button>
+<button type="button" title="텍스트 형광 제거" onpointerdown="event.preventDefault()" onclick="memoClearHighlight()">⌫</button>
+<span class="tool-sep"></span>
+<button id="editorInkScrollBtn" type="button" class="active" title="스크롤" onclick="setEditorInkTool('scroll')">☝</button>
+<button id="editorInkPenBtn" type="button" title="펜" onclick="setEditorInkTool('pen')">✎</button>
+<button id="editorInkHighlightBtn" type="button" title="그림 형광" onclick="setEditorInkTool('highlight')">🖍</button>
+<button id="editorInkEraserBtn" type="button" title="지우개" onclick="setEditorInkTool('eraser')">⌫</button>
+<button type="button" title="실행취소" onclick="undoEditorInk()">↶</button>
+<span class="tool-sep"></span>
+<button type="button" title="이미지 추가" onclick="chooseDriveImage()">▧</button>
 </div>
-<div id="editorInkToolbar" class="editor-ink-toolbar">
-<button id="editorInkScrollBtn" type="button" class="active" onclick="setEditorInkTool('scroll')">☝ 스크롤</button>
-<button id="editorInkPenBtn" type="button" onclick="setEditorInkTool('pen')">✏️ 펜</button>
-<button id="editorInkHighlightBtn" class="hl" type="button" onclick="setEditorInkTool('highlight')">🖍 형광</button>
-<button id="editorInkEraserBtn" type="button" onclick="setEditorInkTool('eraser')">🧽 지우개</button>
-<button type="button" onclick="undoEditorInk()">↶</button><button type="button" onclick="clearEditorInk()">🗑</button>
-<div id="editorPenSettings" class="editor-ink-settings"><label>굵기 <select onchange="editorPenWidth=Number(this.value)"><option value="1.5">1</option><option value="2.5">2</option><option value="4" selected>3</option><option value="6">4</option><option value="9">5</option></select></label><label>펜색 <input type="color" value="#1f2937" onchange="editorPenColor=this.value"></label></div>
-<div id="editorHighlightSettings" class="editor-ink-settings"><label>굵기 <select onchange="editorHighlightWidth=Number(this.value)"><option value="5">1</option><option value="7">2</option><option value="9" selected>3</option><option value="12">4</option><option value="16">5</option></select></label><label>색 <input type="color" value="#ffe94d" onchange="editorHighlightColor=this.value"></label><label>투명도 <input type="range" min="10" max="90" step="5" value="38" oninput="editorHighlightOpacity=Number(this.value)/100"></label></div>
-<div id="editorInkStatus" class="editor-ink-status">손가락=스크롤 · S펜 도구를 선택하세요</div></div>
+<div id="editorPenSettings" class="editor-tool-pop"><label>굵기 <select onchange="editorPenWidth=Number(this.value)"><option value="1.5">1</option><option value="2.5">2</option><option value="4" selected>3</option><option value="6">4</option><option value="9">5</option></select></label><label>색 <input type="color" value="#1f2937" onchange="editorPenColor=this.value"></label></div>
+<div id="editorHighlightSettings" class="editor-tool-pop"><label>굵기 <select onchange="editorHighlightWidth=Number(this.value)"><option value="5">1</option><option value="7">2</option><option value="9" selected>3</option><option value="12">4</option><option value="16">5</option></select></label><label>색 <input type="color" value="#ffe94d" onchange="editorHighlightColor=this.value"></label><label>투명도 <input type="range" min="10" max="90" value="38" oninput="editorHighlightOpacity=Number(this.value)/100"></label></div>
+<input id="driveImageInput" type="file" accept="image/*" hidden onchange="uploadDriveImage(this)">
+<div id="driveUploadStatus" class="drive-upload-status"></div>
 <div id="memoEditInkWrap" class="memo-edit-ink-wrap"><div id="memoEditor" class="memo-editor" contenteditable="true"></div><svg id="memoEditSvg" class="memo-edit-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div class="memo-help">글자를 선택해 B/형광펜을 적용할 수 있습니다. 이미지 URL 삽입과 기존 S펜 필기 표시를 지원합니다.</div>
-<div class="memo-edit-ink-note">※ 그림 필기의 추가·지우기는 View 화면에서 합니다.</div>
+<div class="memo-edit-ink-note">※ 텍스트 편집과 S펜 필기는 이 수정화면에서 저장됩니다.</div>
 </div>
 <div id="editorSaveStatus" class="editor-save-status"></div>
 </div></div>
@@ -1160,6 +1186,50 @@ function normalizeMemoImageUrl(value=''){
  }catch(_){return ''}
 }
 
+
+function chooseDriveImage(){$('driveImageInput').click()}
+function fileToDataUrl(file){
+ return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=reject;r.readAsDataURL(file)});
+}
+async function uploadDriveImage(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ if(!/^image\//i.test(file.type)){alert('이미지 파일만 선택할 수 있습니다.');input.value='';return}
+ if(file.size>8*1024*1024){alert('이미지는 8MB 이하로 선택하세요.');input.value='';return}
+ const st=$('driveUploadStatus');st.textContent='Google Drive jap/images에 업로드 중…';
+ try{
+  const dataUrl=await fileToDataUrl(file);
+  const j=await saveRequest('imageUpload',{name:file.name,mimeType:file.type,dataUrl});
+  const im=j.image||{};
+  if(!im.id||!im.url)throw new Error('이미지 업로드 응답이 올바르지 않습니다.');
+  const html='<div class="drive-image-wrap" data-drive-id="'+esc(im.id)+'"><img class="memo-image drive-image-card" src="'+esc(im.url)+'" alt="'+esc(file.name)+'" data-drive-id="'+esc(im.id)+'"><div class="drive-image-actions"><button type="button" onclick="replaceDriveImage(this)">교체</button><button type="button" onclick="removeDriveImage(this)">삭제</button></div></div><br>';
+  if(replaceDriveTarget){
+    const oldId=replaceDriveTarget.dataset.driveId||'';
+    const box=document.createElement('div');box.innerHTML=html;
+    replaceDriveTarget.replaceWith(...box.childNodes);
+    replaceDriveTarget=null;
+    if(oldId){try{await saveRequest('imageDelete',{fileId:oldId})}catch(_){}}
+  }else{
+    $('memoEditor').focus();document.execCommand('insertHTML',false,html);
+  }
+  st.textContent='✓ 이미지 업로드 완료';
+  requestAnimationFrame(()=>renderEditorInk());
+ }catch(e){st.textContent='업로드 실패 · '+(e.message||e)}
+ finally{input.value=''}
+}
+let replaceDriveTarget=null;
+function replaceDriveImage(btn){
+ replaceDriveTarget=btn.closest('.drive-image-wrap');
+ $('driveImageInput').click();
+}
+async function removeDriveImage(btn){
+ const wrap=btn.closest('.drive-image-wrap');if(!wrap)return;
+ const id=wrap.dataset.driveId||wrap.querySelector('img')?.dataset.driveId||'';
+ if(!confirm('메모에서 이미지를 삭제할까요?'))return;
+ wrap.remove();requestAnimationFrame(()=>renderEditorInk());
+ if(id&&confirm('Google Drive의 원본 이미지도 휴지통으로 이동할까요?')){
+   try{await saveRequest('imageDelete',{fileId:id})}catch(e){alert('Drive 원본 삭제 실패: '+(e.message||e))}
+ }
+}
 function memoInsertImage(){
  const editor=$('memoEditor');
  editor.focus();
@@ -1259,9 +1329,10 @@ function sanitizeMemoHtml(html=''){
         return;
       }
       if(el.tagName==='IMG'&&name==='alt'){
-        el.setAttribute('alt',String(attr.value||'메모 이미지').slice(0,120));
-        return;
+        el.setAttribute('alt',String(attr.value||'메모 이미지').slice(0,120));return;
       }
+      if(name==='data-drive-id' && /^[A-Za-z0-9_-]{10,}$/.test(attr.value)){return}
+      if(name==='class' && (el.tagName==='IMG'||el.tagName==='DIV')){return}
       if(name!=='style')el.removeAttribute(attr.name);
     });
     if(el.tagName==='A'){
@@ -2077,9 +2148,12 @@ function setEditorInkTool(tool){
  editorInkTool=tool;$('memoEditInkWrap').classList.toggle('ink-active',tool!=='scroll');
  ['Scroll','Pen','Highlight','Eraser'].forEach(n=>$('editorInk'+n+'Btn')?.classList.remove('active'));
  const m={scroll:'Scroll',pen:'Pen',highlight:'Highlight',eraser:'Eraser'};$('editorInk'+m[tool]+'Btn')?.classList.add('active');
- $('editorPenSettings').classList.toggle('show',tool==='pen');$('editorHighlightSettings').classList.toggle('show',tool==='highlight');
+ $('editorPenSettings')?.classList.toggle('show',tool==='pen');$('editorHighlightSettings')?.classList.toggle('show',tool==='highlight');
 }
-function getEditorInkSize(){const e=$('memoEditor');return {w:Math.max(1,e.clientWidth),h:Math.max(320,e.scrollHeight,e.clientHeight)}}
+function getEditorInkSize(){
+ const e=$('memoEditor');
+ return {w:Math.max(1,e.clientWidth),h:Math.max(1,e.scrollHeight,e.getBoundingClientRect().height)};
+}
 function renderEditorInk(raw){
  if(raw!==undefined)editorInkStrokes=parseViewInk(raw);
  const svg=$('memoEditSvg'),z=getEditorInkSize();$('memoEditInkWrap').style.minHeight=z.h+'px';svg.setAttribute('viewBox',`0 0 ${z.w} ${z.h}`);svg.style.height=z.h+'px';svg.innerHTML='';
