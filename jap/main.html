@@ -841,7 +841,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R64.5</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R65</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -975,7 +975,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 <div id="driveUploadStatus" class="drive-upload-status"></div>
 <div id="memoEditInkWrap" class="memo-edit-ink-wrap"><div id="memoEditor" class="memo-editor" contenteditable="true"></div><svg id="memoEditSvg" class="memo-edit-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div class="memo-help">글자를 선택해 B/형광펜을 적용할 수 있습니다. 이미지 URL 삽입과 기존 S펜 필기 표시를 지원합니다.</div>
-<div class="memo-edit-ink-note">※ 텍스트 편집과 S펜 필기는 이 수정화면에서 저장됩니다.</div>
+<div class="memo-edit-ink-note">※ S펜 필기는 R65부터 가까운 글자 위치를 기준으로 저장됩니다.</div>
 </div>
 <div id="editorSaveStatus" class="editor-save-status"></div>
 </div></div>
@@ -988,7 +988,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R64.5';
+const APP_VERSION='R65';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -2064,6 +2064,82 @@ function setViewHighlightOpacity(v){
    View에서는 전체 높이 비율로 늘리지 않고 '폭 배율' 하나만 x/y 모두에 적용한다.
 */
 
+
+/* ===== R65 텍스트 앵커 필기 =====
+   획 시작점에서 가장 가까운 문자 위치를 찾아
+   문자 offset + 문자 기준 상대 좌표로 저장한다.
+*/
+function textNodeMap(root){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const out=[];let offset=0,n;
+ while((n=walker.nextNode())){
+   const len=(n.nodeValue||'').length;
+   if(len){out.push({node:n,start:offset,end:offset+len});offset+=len}
+ }
+ return {items:out,length:offset};
+}
+function caretRectAt(root,offset){
+ const map=textNodeMap(root);
+ if(!map.items.length)return null;
+ offset=Math.max(0,Math.min(map.length-1,Number(offset)||0));
+ let item=map.items.find(x=>offset>=x.start&&offset<x.end)||map.items[map.items.length-1];
+ const local=Math.max(0,Math.min((item.node.nodeValue||'').length-1,offset-item.start));
+ const range=document.createRange();
+ try{
+   range.setStart(item.node,local);
+   range.setEnd(item.node,Math.min(local+1,(item.node.nodeValue||'').length));
+   const rect=range.getBoundingClientRect();
+   const rootRect=root.getBoundingClientRect();
+   if(rect.width||rect.height)return {x:rect.left-rootRect.left,y:rect.top-rootRect.top,w:rect.width,h:rect.height,offset};
+ }catch(_){}
+ return null;
+}
+function nearestTextAnchor(root,x,y){
+ const map=textNodeMap(root);
+ if(!map.items.length)return {offset:0,x:0,y:0,w:1,h:1};
+ const rr=root.getBoundingClientRect();
+ let best=null,bestD=Infinity;
+ for(const item of map.items){
+   const text=item.node.nodeValue||'';
+   // 샘플링 후 가까운 구간만 세밀 탐색
+   const step=Math.max(1,Math.floor(text.length/24));
+   for(let i=0;i<text.length;i+=step){
+     const r=document.createRange();
+     try{
+       r.setStart(item.node,i);r.setEnd(item.node,Math.min(i+1,text.length));
+       const q=r.getBoundingClientRect();if(!q.width&&!q.height)continue;
+       const cx=q.left-rr.left+q.width/2,cy=q.top-rr.top+q.height/2;
+       const d=Math.hypot(cx-x,cy-y);
+       if(d<bestD){bestD=d;best={offset:item.start+i}}
+     }catch(_){}
+   }
+ }
+ if(!best)return {offset:0,x:0,y:0,w:1,h:1};
+ // 선택된 텍스트 노드 주변을 문자 단위로 다시 탐색
+ const base=Math.max(0,best.offset-30),end=Math.min(map.length,best.offset+31);
+ for(let o=base;o<end;o++){
+   const cr=caretRectAt(root,o);if(!cr)continue;
+   const d=Math.hypot(cr.x+cr.w/2-x,cr.y+cr.h/2-y);
+   if(d<bestD){bestD=d;best={offset:o}}
+ }
+ return caretRectAt(root,best.offset)||{offset:best.offset,x:0,y:0,w:1,h:1};
+}
+function anchorStrokePoints(st,root){
+ if(st?.anchor!==1)return null;
+ const ar=caretRectAt(root,st.anchorOffset);
+ if(!ar)return null;
+ const baseX=ar.x,baseY=ar.y;
+ return (st.p||[]).map(q=>[baseX+(Number(q[0])||0),baseY+(Number(q[1])||0)]);
+}
+function makeAnchoredStroke(tool,pt){
+ const root=$('memoEditor');
+ const a=nearestTextAnchor(root,pt[0],pt[1]);
+ const base={v5:1,anchor:1,anchorOffset:a.offset,p:[[pt[0]-a.x,pt[1]-a.y]]};
+ return tool==='highlight'
+   ?{...base,t:'highlight',w:editorHighlightWidth,c:editorHighlightColor,o:editorHighlightOpacity}
+   :{...base,t:'pen',w:editorPenWidth,c:editorPenColor,o:.92};
+}
+
 function memoLayoutBox(el){
  const cs=getComputedStyle(el);
  const pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0;
@@ -2111,6 +2187,8 @@ function inkContentMetrics(textEl){
 }
 function strokePointsToPixels(st,metrics,currentEl){
  const pts=Array.isArray(st?.p)?st.p:[];
+ const anchored=anchorStrokePoints(st,currentEl);
+ if(anchored)return anchored;
  const v4=v4PointsToPixels(st,metrics.w,currentEl);
  if(v4)return v4;
  // R64.1: a=absolute canonical coordinates
@@ -2308,14 +2386,15 @@ function renderEditorInk(raw){
    }
    svg.appendChild(p);
  });
- editorPenData=JSON.stringify({v:4,coord:'source-pixel-width-scale',strokes:editorInkStrokes});
+ editorPenData=JSON.stringify({v:5,coord:'text-anchor-offset',strokes:editorInkStrokes});
 }
 function editorInkPoint(e){
- return editorEventPixelPoint(e);
+ const r=$('memoEditSvg').getBoundingClientRect();
+ return [Math.max(0,e.clientX-r.left),Math.max(0,e.clientY-r.top)];
 }
 function eraseEditorInkAt(pt){
  const m=inkContentMetrics($('memoEditor')),curW=$('memoEditor').clientWidth;
- const eb=memoLayoutBox($('memoEditor'));const px=pt[0]+eb.pl,py=pt[1]+eb.pt;let bi=-1,bd=Infinity;
+ const px=pt[0],py=pt[1];let bi=-1,bd=Infinity;
  editorInkStrokes.forEach((st,i)=>{
    const q=strokePointsToPixels(st,{...m,w:curW},$('memoEditor'));
    for(let j=1;j<q.length;j++){
@@ -2330,10 +2409,17 @@ function clearEditorInk(){if(editorInkStrokes.length&&confirm('이 카드의 필
 function editorScrollTop(){document.querySelector('.editor-scroll')?.scrollTo({top:0,behavior:'smooth'})}
 const memoEditSvg=$('memoEditSvg');
 memoEditSvg.addEventListener('pointerdown',e=>{if(e.pointerType!=='pen')return;e.preventDefault();e.stopPropagation();const pt=editorInkPoint(e);if(editorInkTool==='eraser'){eraseEditorInkAt(pt);return}if(editorInkTool!=='pen'&&editorInkTool!=='highlight')return;editorInkDrawing=true;editorInkPointerId=e.pointerId;const sm=inkV4Metrics($('memoEditor'));
- editorInkCurrent=editorInkTool==='highlight'
-   ?{v4:1,sw:sm.w,sh:sm.h,t:'highlight',w:editorHighlightWidth,c:editorHighlightColor,o:editorHighlightOpacity,p:[pt]}
-   :{v4:1,sw:sm.w,sh:sm.h,t:'pen',w:editorPenWidth,c:editorPenColor,o:.92,p:[pt]};editorInkStrokes.push(editorInkCurrent);renderEditorInk()});
-memoEditSvg.addEventListener('pointermove',e=>{if(!editorInkDrawing||e.pointerType!=='pen'||e.pointerId!==editorInkPointerId)return;e.preventDefault();const pt=editorInkPoint(e),a=editorInkCurrent.p,l=a[a.length-1];if(Math.hypot(pt[0]-l[0],pt[1]-l[1])<2)return;a.push([Math.round(pt[0]*10)/10,Math.round(pt[1]*10)/10]);renderEditorInk()});
+ editorInkCurrent=makeAnchoredStroke(editorInkTool,pt);
+ editorInkStrokes.push(editorInkCurrent);renderEditorInk()});
+memoEditSvg.addEventListener('pointermove',e=>{if(!editorInkDrawing||e.pointerType!=='pen'||e.pointerId!==editorInkPointerId)return;e.preventDefault();const pt=editorInkPoint(e),a=editorInkCurrent.p;
+ let np=pt;
+ if(editorInkCurrent.anchor===1){
+   const ar=caretRectAt($('memoEditor'),editorInkCurrent.anchorOffset);
+   if(ar)np=[pt[0]-ar.x,pt[1]-ar.y];
+ }
+ const l=a[a.length-1];
+ if(Math.hypot(np[0]-l[0],np[1]-l[1])<2)return;
+ a.push([Math.round(np[0]*10)/10,Math.round(np[1]*10)/10]);renderEditorInk()});
 function finishEditorInk(e){if(!editorInkDrawing||e?.pointerType!=='pen')return;editorInkDrawing=false;editorInkPointerId=null;editorInkCurrent=null;renderEditorInk()}
 memoEditSvg.addEventListener('pointerup',finishEditorInk);memoEditSvg.addEventListener('pointercancel',finishEditorInk);
 
@@ -2754,7 +2840,7 @@ function openEdit(id){
     ])};
   });
   editorInkStrokes=loaded;
-  editorPenData=JSON.stringify({v:4,coord:'source-pixel-width-scale',strokes:editorInkStrokes});
+  editorPenData=JSON.stringify({v:5,coord:'text-anchor-offset',strokes:editorInkStrokes});
   setEditorInkTool('scroll');
 
   editor.showModal();
@@ -2784,7 +2870,7 @@ async function saveCard(e){
     ko:$('ko').value.trim(),
     memo:getMemoHtml(),
     // 수정 저장 시 View의 S펜/형광 데이터를 절대 빈 값으로 덮지 않음
-    penData:JSON.stringify({v:4,coord:'source-pixel-width-scale',strokes:editorInkStrokes})
+    penData:JSON.stringify({v:5,coord:'text-anchor-offset',strokes:editorInkStrokes})
   };
 
   if(!card.jp&&!card.reading&&!card.ko&&!plainMemoText(card.memo).trim()){
