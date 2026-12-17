@@ -837,11 +837,23 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
   box-sizing:border-box!important;
   width:100%!important;
 }
+
+.editor-float-nav{
+  opacity:0!important;
+  visibility:hidden!important;
+  transform:translateY(10px);
+  transition:opacity .18s ease,transform .18s ease,visibility .18s ease;
+}
+.editor-float-nav.show-with-toolbar{
+  opacity:1!important;
+  visibility:visible!important;
+  transform:translateY(0);
+}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R65</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R65.1</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -988,7 +1000,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R65';
+const APP_VERSION='R65.1';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -2781,7 +2793,7 @@ function jumpTo(n){
 
 function closeEditor(){
  const btn=$('saveCardBtn');if(btn&&btn.disabled)return;
- if($('editor')?.open)$('editor').close();
+ if($('editor')?.open)$('editor').close();document.querySelector('.editor-float-nav')?.classList.remove('show-with-toolbar');
 }
 function openAdd(){
  if($('editorSaveStatus')){$('editorSaveStatus').textContent='';$('editorSaveStatus').className='editor-save-status';}
@@ -2844,6 +2856,7 @@ function openEdit(id){
   setEditorInkTool('scroll');
 
   editor.showModal();
+  requestAnimationFrame(()=>updateEditorFloatNav());
   requestAnimationFrame(()=>requestAnimationFrame(()=>renderEditorInk()));
 }
 
@@ -2997,7 +3010,35 @@ window.addEventListener('resize',()=>{
  if($('editor')?.open)renderEditorInk(editorPenData);
 });
 
+
+/* R65.1: 메모 편집 툴바가 화면 상단에 붙어 있을 때만 ← / ↑ 표시 */
+function updateEditorFloatNav(){
+ const editor=$('editor');
+ const toolbar=$('editorUnifiedToolbar');
+ const nav=document.querySelector('.editor-float-nav');
+ const topbar=document.querySelector('.editor-topbar');
+ if(!editor?.open||!toolbar||!nav){nav?.classList.remove('show-with-toolbar');return}
+
+ const tr=toolbar.getBoundingClientRect();
+ const br=topbar?.getBoundingClientRect();
+ const stickyTop=Math.round(br?.bottom||0);
+
+ // 툴바가 카드수정 헤더 바로 아래 sticky 위치에 도달했을 때만 표시
+ const stuck=tr.top<=stickyTop+3;
+ nav.classList.toggle('show-with-toolbar',stuck);
+}
+document.querySelector('.editor-scroll')?.addEventListener('scroll',updateEditorFloatNav,{passive:true});
+window.addEventListener('resize',updateEditorFloatNav);
+
 /* 이미지 기능 이전의 안정적인 시작 방식 */
+// 배포 파일 혼동 방지: 실제 실행 중인 HTML 버전을 화면 제목과 일치시킴
+try{
+ const title=document.querySelector('.brand');
+ if(title && !title.textContent.includes(APP_VERSION)){
+   title.innerHTML='🇯🇵 일본어 · '+APP_VERSION;
+ }
+}catch(_){}
+
 loadFavorites();
 loadRemembered();
 updateContinueStudyButton();
