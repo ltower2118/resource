@@ -908,7 +908,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R68</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R68.1</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -1053,7 +1053,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R68';
+const APP_VERSION='R68.1';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -2376,10 +2376,6 @@ function openAdd(){
   $('cardOrder').value='';
   ['id','jp','reading','ko'].forEach(x=>$(x).value='');
   $('memoEditor').innerHTML='';
-  editorPenData='';
-  editorInkStrokes=[];
-  setEditorInkTool('scroll');
-  if($('memoEditSvg'))$('memoEditSvg').innerHTML='';
   refreshTypeOptions();
   editor.showModal();
 }
@@ -2390,48 +2386,36 @@ function editCurrent(){
 }
 function openEdit(id){
  if($('editorSaveStatus')){$('editorSaveStatus').textContent='';$('editorSaveStatus').className='editor-save-status';}
-  const c=cards.find(x=>String(x.id)===String(id));
-  if(!c)return;
+ clearTimeout(listHoldTimer);
+ listHoldTriggered=false;
 
-  $('editorTitle').textContent='카드 수정';
-  $('id').value=c.id;
-  const globalIndex=cards.findIndex(x=>String(x.id)===String(c.id));
-  $('orderField').classList.remove('hidden');
-  $('cardOrder').min=1;
-  $('cardOrder').max=cards.length;
-  $('cardOrder').value=globalIndex>=0?globalIndex+1:'';
-  refreshTypeOptions();
-  const cardType=String(c.type||'').trim();
-  if(![...$('type').options].some(o=>o.value===cardType)){
-    const opt=document.createElement('option');opt.value=cardType;opt.textContent=cardType;$('type').appendChild(opt);
-  }
-  $('type').value=cardType;
-  $('jp').value=c.jp||'';
-  $('reading').value=c.reading||'';
-  $('ko').value=c.ko||'';
-  setMemoHtml(c.memo||'');
-  editorPenData=String(c.penData||'');
-  let loaded=parseViewInk(editorPenData);
-  // 구버전 좌표는 현재 본문(View)에 보이는 위치를 기준으로 공통 좌표로 1회 변환
-  const viewEl=$('cardMemoText');
-  const vb=memoLayoutBox(viewEl);
-  const vm={w:vb.contentW,h:vb.contentH,pl:vb.pl,pt:vb.pt};
-  loaded=loaded.map(st=>{
-    if(st?.v4===1)return st;
-    const pix=strokePointsToPixels(st,vm,viewEl);
-    return {...st,v4:1,sw:vb.contentW,sh:vb.contentH,p:pix.map(q=>[
-      Math.round((q[0]-vb.pl)*10)/10,
-      Math.round((q[1]-vb.pt)*10)/10
-    ])};
-  });
-  editorInkStrokes=loaded;
-  editorPenData=JSON.stringify({v:66,coord:'shared-canvas-1000',strokes:editorInkStrokes});
-  setEditorInkTool('scroll');
+ const c=cards.find(x=>String(x.id)===String(id));
+ if(!c)return;
 
-  editor.showModal();
-  requestAnimationFrame(()=>updateEditorFloatNav());
-  requestAnimationFrame(()=>requestAnimationFrame(()=>renderEditorInk()));
+ $('editorTitle').textContent='카드 수정';
+ $('id').value=c.id;
+ const globalIndex=cards.findIndex(x=>String(x.id)===String(c.id));
+ $('orderField').classList.remove('hidden');
+ $('cardOrder').min=1;
+ $('cardOrder').max=cards.length;
+ $('cardOrder').value=globalIndex>=0?globalIndex+1:'';
+
+ refreshTypeOptions();
+ const cardType=String(c.type||'').trim();
+ if(![...$('type').options].some(o=>o.value===cardType)){
+   const opt=document.createElement('option');
+   opt.value=cardType;opt.textContent=cardType;$('type').appendChild(opt);
+ }
+ $('type').value=cardType;
+ $('jp').value=c.jp||'';
+ $('reading').value=c.reading||'';
+ $('ko').value=c.ko||'';
+ setMemoHtml(c.memo||'');
+
+ editor.showModal();
+ requestAnimationFrame(()=>updateEditorFloatNav());
 }
+
 
 async function saveCard(e){
   e.preventDefault();
@@ -2610,7 +2594,10 @@ function renderList(){
         <b>${esc(c.jp)}</b><div>${esc(c.ko)}</div>
         <div class="small">${esc(c.type||'')}${c.reading?' · '+esc(c.reading):''}</div>
       </div>
-      ${listSelectMode?'':`<button class="mini" onclick="event.stopPropagation();openEdit('${id}')">수정</button>`}
+      ${listSelectMode?'':`<button class="mini"
+        onpointerdown="event.stopPropagation();clearTimeout(listHoldTimer)"
+        onpointerup="event.stopPropagation();clearTimeout(listHoldTimer)"
+        onclick="event.preventDefault();event.stopPropagation();openEdit('${id}')">수정</button>`}
     </div>`;
  }).join('');
  updateListSelectUi();
