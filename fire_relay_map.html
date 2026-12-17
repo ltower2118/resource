@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
+  <title>서울숲엘타워 | 소방 중계기 도면 번호 뷰어 (모바일 최적화)</title>
+  <style>
+    :root {
+      --navy: #0f2537;
+      --navy-2: #183852;
+      --teal: #0ea5a4;
+      --teal-dark: #0b7c7b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 64px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 14px 16px;
+      border-bottom: 4px solid var(--teal);
+    }
+
+    header h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 12px auto;
+      padding: 0 12px;
+    }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 38px;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+    }
+
+    .btn.active,
+    .btn.primary {
+      background: var(--teal);
+      border-color: var(--teal-dark);
+      color: #fff;
+    }
+
+    .btn.navy {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .btn.danger {
+      background: #fff5f5;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 6px;
+      min-height: 38px;
+    }
+
+    .zoom-btn {
+      border: none;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 4px 7px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .zoom-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .status-badge {
+      margin-left: auto;
+      font-size: 0.8rem;
+      background: #e6fffa;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .mobile-tabs {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mobile-tab-btn {
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .map-card,
+    .side-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .map-stage-wrap {
+      padding: 10px;
+      background: #e2e8f0;
+      overflow: auto;
+      min-height: 380px;
+      max-height: 75vh;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .map-stage {
+      position: relative;
+      display: inline-block;
+      user-select: none;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+      background: #fff;
+      margin: auto;
+    }
+
+    .map-stage img {
+      display: block;
+      width: 820px;
+      max-width: none;
+      height: auto;
+    }
+
+    .map-stage.add-mode img {
+      touch-action: none;
+    }
+
+    .map-stage.pan-mode img {
+      touch-action: pan-x pan-y;
+    }
+
+    .marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.38);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      touch-action: none;
+    }
+
+    .marker.selected {
+      background: var(--danger);
+      transform: translate(-50%, -50%) scale(1.15);
+      z-index: 3;
+    }
+
+    .side-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .side-body {
+      padding: 14px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .field textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .marker-list {
+      margin-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .marker-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #f8fafc;
+      min-height: 48px;
+    }
+
+    .marker-item.active {
+      border-color: var(--teal);
+      background: #f0fdfa;
+    }
+
+    .num-pill {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .marker-item.active .num-pill {
+      background: var(--danger);
+    }
+
+    .item-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .item-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .help-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--navy);
+      color: #cbd5e1;
+      text-align: center;
+      font-size: 0.76rem;
+      padding: 8px 12px;
+      z-index: 10;
+    }
+
+    @media (max-width: 960px) {
+      .mobile-tabs {
+        display: grid;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .map-card.mobile-hidden,
+      .side-card.mobile-hidden {
+        display: none;
+      }
+
+      .status-badge {
+        width: 100%;
+        text-align: center;
+        margin-left: 0;
+      }
+
+      .map-stage img {
+        width: 560px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔥 서울숲엘타워 · 소방 중계기 도면 번호 뷰어</h1>
+    <p>모바일·PC에서 도면 번호를 찍고 터치하여 중계기 정보를 확인·수정하세요.</p>
+  </header>
+
+  <div class="container">
+    <div class="mobile-tabs">
+      <button type="button" class="mobile-tab-btn active" id="tabMapBtn">🗺️ 도면 보기</button>
+      <button type="button" class="mobile-tab-btn" id="tabInfoBtn">📋 번호 목록 · 상세</button>
+    </div>
+
+    <div class="toolbar">
+      <label class="btn navy" for="imgInput">🖼️ 도면 불러오기</label>
+      <input type="file" id="imgInput" accept="image/*" style="display:none;" />
+
+      <button class="btn active" id="modeAddBtn" type="button">📍 번호 찍기</button>
+      <button class="btn" id="modePanBtn" type="button">✋ 화면 이동</button>
+
+      <div class="zoom-group">
+        <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="축소">－</button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="확대">＋</button>
+        <button type="button" class="zoom-btn" id="zoomResetBtn" title="원래 크기">↺</button>
+      </div>
+
+      <button class="btn primary" id="exportJsonBtn" type="button">💾 저장(.json)</button>
+      <label class="btn" for="importJsonInput">📂 불러오기</label>
+      <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+
+      <button class="btn danger" id="clearAllBtn" type="button">🗑️ 초기화</button>
+
+      <span class="status-badge" id="statusBadge">모드: 도면 터치/클릭 시 번호 추가</span>
+    </div>
+
+    <div class="workspace">
+      <div class="map-card" id="mapCard">
+        <div class="map-stage-wrap">
+          <div class="map-stage add-mode" id="mapStage">
+            <img id="drawingImg" src="images/relay_drawing.png" alt="소방 중계기 도면" />
+          </div>
+        </div>
+      </div>
+
+      <div class="side-card mobile-hidden" id="sideCard">
+        <div class="side-header" id="detailHeader">선택된 번호 정보</div>
+        <div class="side-body">
+          <div class="field">
+            <label for="markerNumInput">번호</label>
+            <input type="number" id="markerNumInput" min="1" placeholder="예: 1" />
+          </div>
+          <div class="field">
+            <label for="markerNameInput">중계기 명칭 / 위치</label>
+            <input type="text" id="markerNameInput" placeholder="예: 지하 1층 중계기 #1" />
+          </div>
+          <div class="field">
+            <label for="markerLineInput">회로 / 계통 / 주소</label>
+            <input type="text" id="markerLineInput" placeholder="예: L-1계통 / 101번" />
+          </div>
+          <div class="field">
+            <label for="markerMemoInput">비고 / 점검 메모</label>
+            <textarea id="markerMemoInput" placeholder="예: 천장 점검구 상부 위치"></textarea>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn primary" id="saveMarkerBtn" type="button" style="flex:1;">✅ 정보 저장</button>
+            <button class="btn danger" id="deleteMarkerBtn" type="button">삭제</button>
+          </div>
+
+          <p class="help-text">
+            · <strong>번호 찍기</strong>: 도면을 터치/클릭하면 새 번호가 생성됩니다.<br />
+            · <strong>화면 이동</strong>: 확대 후 손가락으로 도면을 편하게 움직일 수 있습니다.<br />
+            · 번호 원을 길게 누르거나 드래그하면 위치를 옮길 수 있습니다.
+          </p>
+
+          <div class="marker-list" id="markerList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>MADE BY AI &amp; HA YOU SIN</footer>
+
+  <script>
+    const STORAGE_KEY = "seoul_forest_fire_relay_markers_mobile_v1";
+
+    let markers = [];
+    let selectedId = null;
+    let mode = "add";
+    let zoom = 1;
+    let baseWidth = window.innerWidth <= 960 ? 560 : 820;
+
+    let draggingId = null;
+    let movedDuringDrag = false;
+    let pointerDownPos = null;
+
+    const mapCard = document.getElementById("mapCard");
+    const sideCard = document.getElementById("sideCard");
+    const tabMapBtn = document.getElementById("tabMapBtn");
+    const tabInfoBtn = document.getElementById("tabInfoBtn");
+
+    const mapStage = document.getElementById("mapStage");
+    const drawingImg = document.getElementById("drawingImg");
+    const imgInput = document.getElementById("imgInput");
+
+    const modeAddBtn = document.getElementById("modeAddBtn");
+    const modePanBtn = document.getElementById("modePanBtn");
+    const statusBadge = document.getElementById("statusBadge");
+
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomLabel = document.getElementById("zoomLabel");
+
+    const markerNumInput = document.getElementById("markerNumInput");
+    const markerNameInput = document.getElementById("markerNameInput");
+    const markerLineInput = document.getElementById("markerLineInput");
+    const markerMemoInput = document.getElementById("markerMemoInput");
+    const saveMarkerBtn = document.getElementById("saveMarkerBtn");
+    const deleteMarkerBtn = document.getElementById("deleteMarkerBtn");
+    const markerList = document.getElementById("markerList");
+    const detailHeader = document.getElementById("detailHeader");
+
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    const importJsonInput = document.getElementById("importJsonInput");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+
+    function applyZoom() {
+      drawingImg.style.width = `${Math.round(baseWidth * zoom)}px`;
+      zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+    }
+
+    function setMobileTab(tab) {
+      const isMap = tab === "map";
+      tabMapBtn.classList.toggle("active", isMap);
+      tabInfoBtn.classList.toggle("active", !isMap);
+      if (window.innerWidth <= 960) {
+        mapCard.classList.toggle("mobile-hidden", !isMap);
+        sideCard.classList.toggle("mobile-hidden", isMap);
+      }
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      modeAddBtn.classList.toggle("active", mode === "add");
+      modePanBtn.classList.toggle("active", mode === "pan");
+      mapStage.classList.toggle("add-mode", mode === "add");
+      mapStage.classList.toggle("pan-mode", mode === "pan");
+      statusBadge.textContent =
+        mode === "add"
+          ? "모드: 도면 터치/클릭 시 번호 추가"
+          : "모드: 손가락/마우스로 도면 이동";
+    }
+
+    function loadFromLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) markers = parsed;
+        }
+      } catch (e) {
+        markers = [];
+      }
+    }
+
+    function saveToLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(markers));
+    }
+
+    function getNextNumber() {
+      if (markers.length === 0) return 1;
+      const maxNum = Math.max(...markers.map((m) => Number(m.num) || 0));
+      return maxNum + 1;
+    }
+
+    function renderMarkers() {
+      mapStage.querySelectorAll(".marker").forEach((el) => el.remove());
+
+      const sorted = [...markers].sort((a, b) => Number(a.num) - Number(b.num));
+
+      sorted.forEach((m) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "marker" + (m.id === selectedId ? " selected" : "");
+        el.style.left = `${m.xPercent}%`;
+        el.style.top = `${m.yPercent}%`;
+        el.textContent = m.num;
+
+        el.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          draggingId = m.id;
+          movedDuringDrag = false;
+          selectedId = m.id;
+          el.setPointerCapture(e.pointerId);
+          fillForm(m);
+          renderMarkers();
+        });
+
+        el.addEventListener("pointermove", (e) => {
+          if (draggingId !== m.id) return;
+          const rect = drawingImg.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+          const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+          m.xPercent = Number(x.toFixed(2));
+          m.yPercent = Number(y.toFixed(2));
+          movedDuringDrag = true;
+          el.style.left = `${m.xPercent}%`;
+          el.style.top = `${m.yPercent}%`;
+        });
+
+        el.addEventListener("pointerup", () => {
+          if (draggingId === m.id) {
+            const wasDragged = movedDuringDrag;
+            draggingId = null;
+            if (wasDragged) {
+              saveToLocal();
+              renderList();
+            } else if (window.innerWidth <= 960) {
+              setMobileTab("info");
+            }
+          }
+        });
+
+        mapStage.appendChild(el);
+      });
+
+      renderList();
+    }
+
+    function renderList() {
+      const sorted = [...markers].sort((a, b) => Number(a.num) - Number(b.num));
+      if (sorted.length === 0) {
+        markerList.innerHTML = `<p class="help-text">등록된 번호가 없습니다. 도면을 터치해 번호를 추가하세요.</p>`;
+        return;
+      }
+
+      markerList.innerHTML = sorted
+        .map(
+          (m) => `
+          <div class="marker-item ${m.id === selectedId ? "active" : ""}" data-id="${m.id}">
+            <span class="num-pill">${m.num}</span>
+            <div>
+              <div class="item-title">${escapeHtml(m.name || `중계기 #${m.num}`)}</div>
+              <div class="item-sub">${escapeHtml(m.line || "회로/위치 미입력")}</div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      markerList.querySelectorAll(".marker-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          const found = markers.find((x) => x.id === item.dataset.id);
+          if (!found) return;
+          selectedId = found.id;
+          fillForm(found);
+          renderMarkers();
+        });
+      });
+    }
+
+    function fillForm(m) {
+      if (!m) {
+        detailHeader.textContent = "선택된 번호 정보";
+        markerNumInput.value = "";
+        markerNameInput.value = "";
+        markerLineInput.value = "";
+        markerMemoInput.value = "";
+        return;
+      }
+      detailHeader.textContent = `선택된 번호: ${m.num}번`;
+      markerNumInput.value = m.num;
+      markerNameInput.value = m.name || "";
+      markerLineInput.value = m.line || "";
+      markerMemoInput.value = m.memo || "";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    drawingImg.addEventListener("pointerdown", (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    drawingImg.addEventListener("pointerup", (e) => {
+      if (mode !== "add" || !pointerDownPos) return;
+      const dx = Math.abs(e.clientX - pointerDownPos.x);
+      const dy = Math.abs(e.clientY - pointerDownPos.y);
+      pointerDownPos = null;
+
+      if (dx > 8 || dy > 8) return;
+
+      const rect = drawingImg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const xPercent = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(2));
+      const yPercent = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(2));
+      const num = getNextNumber();
+
+      const newMarker = {
+        id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        num,
+        name: `중계기 #${num}`,
+        line: "",
+        memo: "",
+        xPercent,
+        yPercent
+      };
+
+      markers.push(newMarker);
+      selectedId = newMarker.id;
+      saveToLocal();
+      fillForm(newMarker);
+      renderMarkers();
+    });
+
+    saveMarkerBtn.addEventListener("click", () => {
+      const target = markers.find((m) => m.id === selectedId);
+      if (!target) {
+        alert("먼저 번호를 선택해 주세요.");
+        return;
+      }
+      const nextNum = parseInt(markerNumInput.value, 10);
+      if (!Number.isNaN(nextNum) && nextNum > 0) {
+        target.num = nextNum;
+      }
+      target.name = markerNameInput.value.trim();
+      target.line = markerLineInput.value.trim();
+      target.memo = markerMemoInput.value.trim();
+
+      saveToLocal();
+      fillForm(target);
+      renderMarkers();
+      alert("번호 정보가 저장되었습니다.");
+    });
+
+    deleteMarkerBtn.addEventListener("click", () => {
+      if (!selectedId) return;
+      markers = markers.filter((m) => m.id !== selectedId);
+      selectedId = null;
+      saveToLocal();
+      fillForm(null);
+      renderMarkers();
+    });
+
+    imgInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        drawingImg.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    exportJsonBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(markers, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "fire_relay_markers.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importJsonInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data)) throw new Error("형식 오류");
+          markers = data;
+          selectedId = markers[0]?.id || null;
+          saveToLocal();
+          fillForm(markers[0] || null);
+          renderMarkers();
+          alert("번호 데이터를 불러왔습니다.");
+        } catch (err) {
+          alert("올바른 JSON 파일이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      if (!confirm("등록된 모든 번호를 삭제할까요?")) return;
+      markers = [];
+      selectedId = null;
+      saveToLocal();
+      fillForm(null);
+      renderMarkers();
+    });
+
+    zoomInBtn.addEventListener("click", () => {
+      zoom = Math.min(2.5, Number((zoom + 0.25).toFixed(2)));
+      applyZoom();
+    });
+
+    zoomOutBtn.addEventListener("click", () => {
+      zoom = Math.max(0.5, Number((zoom - 0.25).toFixed(2)));
+      applyZoom();
+    });
+
+    zoomResetBtn.addEventListener("click", () => {
+      zoom = 1;
+      applyZoom();
+    });
+
+    modeAddBtn.addEventListener("click", () => setMode("add"));
+    modePanBtn.addEventListener("click", () => setMode("pan"));
+    tabMapBtn.addEventListener("click", () => setMobileTab("map"));
+    tabInfoBtn.addEventListener("click", () => setMobileTab("info"));
+
+    window.addEventListener("resize", () => {
+      baseWidth = window.innerWidth <= 960 ? 560 : 820;
+      applyZoom();
+      if (window.innerWidth > 960) {
+        mapCard.classList.remove("mobile-hidden");
+        sideCard.classList.remove("mobile-hidden");
+      }
+    });
+
+    loadFromLocal();
+    applyZoom();
+    renderMarkers();
+  </script>
+</body>
+</html>
