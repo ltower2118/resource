@@ -780,7 +780,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어63</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어63.1</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -1911,6 +1911,7 @@ let editorPenData='';editorInkStrokes=[];
 function setViewInkTool(tool){
  viewInkTool=tool;
  const wrap=$('memoInkWrap');
+ if(!$('viewInkScrollBtn')&&!$('viewInkPenBtn')&&!$('viewInkHighlightBtn')&&!$('viewInkEraserBtn'))return;
  wrap.classList.toggle('ink-active',tool!=='scroll');
 
  ['Scroll','Pen','Highlight','Eraser'].forEach(n=>$('viewInk'+n+'Btn')?.classList.remove('active'));
@@ -1925,7 +1926,7 @@ function setViewInkTool(tool){
    tool==='pen'?'✏️ 펜 · 굵기와 색상을 선택한 뒤 S펜으로 필기':
    tool==='highlight'?'🖍 형광 · 굵기·색상·투명도를 선택한 뒤 칠하기':
    '🧽 S펜으로 획을 터치하면 삭제';
- $('viewInkStatus').textContent=msg;
+ if($('viewInkStatus'))$('viewInkStatus').textContent=msg;
 }
 
 function setViewPenWidth(v){
@@ -2198,7 +2199,6 @@ function setAnswerVisible(show){
   setTimeout(renderViewInk,260);
   setTimeout(renderViewInk,650);
  }else{
-  setViewInkTool('scroll');
   $('cardMemo').scrollTop=0;
  }
 }
