@@ -886,11 +886,34 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
  width:100%!important;
  overflow:visible!important;
 }
+
+/* ===== R67 갤럭시 내 파일형 목록 선택모드 ===== */
+.list-screen{padding-bottom:86px}
+.list-head{min-height:58px;gap:8px}
+.list-normal-head,.list-select-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.list-select-head{display:none}
+.list-screen.select-mode .list-normal-head{display:none}
+.list-screen.select-mode .list-select-head{display:flex}
+.select-summary{display:flex;align-items:center;gap:9px;font-weight:900}
+.select-count-circle{width:34px;height:34px;border:2px solid #cbd5e1;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:14px}
+.list-head-action{border:0;background:transparent;padding:9px 8px;font-weight:850;font-size:14px}
+.listItem{position:relative;transition:background .15s ease,border-color .15s ease,transform .12s ease;user-select:none;-webkit-user-select:none}
+.listItem.selectable{padding-left:52px}
+.list-check{display:none;position:absolute;left:14px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:2px solid #cbd5e1;border-radius:50%;background:#fff;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff}
+.list-screen.select-mode .list-check{display:flex}
+.listItem.selected{background:#eef5ff!important;border-color:#78aef3}
+.listItem.selected .list-check{background:#2563eb;border-color:#2563eb}
+.listItem.selected .list-check::after{content:'✓'}
+.listItem.longpress-ready{transform:scale(.992);background:#f1f5f9}
+.list-bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:none;justify-content:center;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid #e5e7eb}
+.list-screen.select-mode .list-bottom-bar{display:flex}
+.list-delete-selected{min-width:150px;min-height:48px;border:0;border-radius:14px;background:#fff;color:#dc2626;font-size:14px;font-weight:900}
+.list-delete-selected:disabled{color:#cbd5e1}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R66</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R67</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -990,7 +1013,17 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 <div id="syncStatus" class="status">준비</div>
 </div>
 
-<section id="listView" class="list-screen hidden"><div class="list-head"><b>카드 목록</b><button class="close-btn" onclick="hideList()">닫기</button></div><div id="list"></div></section>
+<section id="listView" class="list-screen hidden">
+<div class="list-head">
+ <div class="list-normal-head"><b>카드 목록</b><button class="close-btn" onclick="hideList()">닫기</button></div>
+ <div class="list-select-head">
+  <div class="select-summary"><span id="listSelectCountCircle" class="select-count-circle">0</span><span id="listSelectText">0개 선택</span></div>
+  <div><button id="listSelectAllBtn" class="list-head-action" onclick="toggleSelectAllCards()">전체선택</button><button class="list-head-action" onclick="exitListSelectMode()">취소</button></div>
+ </div>
+</div>
+<div id="list"></div>
+<div class="list-bottom-bar"><button id="deleteSelectedBtn" class="list-delete-selected" onclick="deleteSelectedCards()" disabled>🗑 삭제</button></div>
+</section>
 
 <dialog id="jumpDialog"><div class="jump-box"><h2>카드 번호 이동</h2><div class="jump-controls"><input id="jumpInput" type="number" min="1" inputmode="numeric"><button onclick="jumpFromInput()">이동</button></div><div id="quickNumbers" class="quick-numbers"></div><button class="jump-close" onclick="jumpDialog.close()">닫기</button></div></dialog>
 
@@ -1037,7 +1070,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R66';
+const APP_VERSION='R67';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -3018,51 +3051,112 @@ async function saveCard(e){
 }
 async function deleteCard(id){if(!confirm('이 카드를 삭제할까요?'))return;try{await request('delete',{id});cards=cards.filter(x=>String(x.id)!==String(id));favoriteIds.delete(String(id));saveFavorites();rememberedIds.delete(String(id));saveRemembered();saveCache();applyFilter();$('syncStatus').textContent='삭제 완료'}catch(e){alert(e.message)}}
 
-function showList(){$('menu').classList.add('hidden');renderList();$('listView').classList.remove('hidden')}
-function hideList(){$('listView').classList.add('hidden')}
-function openCardFromList(id){
-  const idx=viewCards.findIndex(c=>String(c.id)===String(id));
+let listSelectMode=false;
+let selectedListIds=new Set();
+let listLongPressTimer=null;
+let listLongPressId='';
+let listLongPressTriggered=false;
 
-  if(idx<0){
-    alert('해당 카드를 찾을 수 없습니다.');
-    return;
-  }
-
-  current=idx;
-  hideList();
-  render();
+function showList(){
+ $('menu').classList.add('hidden');
+ exitListSelectMode(false);
+ renderList();$('listView').classList.remove('hidden');
 }
-
+function hideList(){
+ exitListSelectMode(false);
+ $('listView').classList.add('hidden');
+}
+function openCardFromList(id){
+ if(listSelectMode){toggleListSelection(id);return}
+ const idx=viewCards.findIndex(c=>String(c.id)===String(id));
+ if(idx<0){alert('해당 카드를 찾을 수 없습니다.');return}
+ current=idx;hideList();render();
+}
+function enterListSelectMode(id){
+ listSelectMode=true;selectedListIds.clear();
+ if(id)selectedListIds.add(String(id));
+ $('listView').classList.add('select-mode');
+ renderList();updateListSelectionUi();
+}
+function exitListSelectMode(render=true){
+ listSelectMode=false;selectedListIds.clear();
+ $('listView')?.classList.remove('select-mode');
+ if(render&&!$('listView')?.classList.contains('hidden'))renderList();
+ updateListSelectionUi();
+}
+function toggleListSelection(id){
+ id=String(id||'');if(!id)return;
+ if(!listSelectMode){enterListSelectMode(id);return}
+ if(selectedListIds.has(id))selectedListIds.delete(id);else selectedListIds.add(id);
+ renderList();updateListSelectionUi();
+}
+function toggleSelectAllCards(){
+ if(!listSelectMode)return;
+ const ids=viewCards.map(c=>String(c.id));
+ if(selectedListIds.size===ids.length)selectedListIds.clear();else selectedListIds=new Set(ids);
+ renderList();updateListSelectionUi();
+}
+function updateListSelectionUi(){
+ const n=selectedListIds.size,total=viewCards.length;
+ if($('listSelectCountCircle'))$('listSelectCountCircle').textContent=n;
+ if($('listSelectText'))$('listSelectText').textContent=n+'개 선택';
+ if($('listSelectAllBtn'))$('listSelectAllBtn').textContent=(total>0&&n===total)?'전체해제':'전체선택';
+ if($('deleteSelectedBtn'))$('deleteSelectedBtn').disabled=n===0;
+}
+function listPointerDown(e,id){
+ if(e.pointerType==='pen')return;
+ listLongPressTriggered=false;listLongPressId=String(id);
+ clearTimeout(listLongPressTimer);
+ e.currentTarget.classList.add('longpress-ready');
+ listLongPressTimer=setTimeout(()=>{
+   listLongPressTriggered=true;
+   e.currentTarget.classList.remove('longpress-ready');
+   if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}
+   enterListSelectMode(id);
+ },650);
+}
+function listPointerCancel(e){clearTimeout(listLongPressTimer);e.currentTarget?.classList.remove('longpress-ready')}
+function listPointerUp(e,id){
+ clearTimeout(listLongPressTimer);e.currentTarget?.classList.remove('longpress-ready');
+ if(listLongPressTriggered){listLongPressTriggered=false;return}
+ if(listSelectMode)toggleListSelection(id);else openCardFromList(id);
+}
+async function deleteSelectedCards(){
+ const ids=[...selectedListIds];if(!ids.length)return;
+ if(!confirm(ids.length+'개 카드를 삭제할까요?'))return;
+ const btn=$('deleteSelectedBtn');btn.disabled=true;btn.textContent='삭제 중…';
+ try{
+   await saveRequest('deleteMany',{ids});
+   const set=new Set(ids.map(String));
+   cards=cards.filter(c=>!set.has(String(c.id)));
+   viewCards=viewCards.filter(c=>!set.has(String(c.id)));
+   ids.forEach(id=>{favoriteIds.delete(String(id));rememberedIds.delete(String(id));clearQueuedPenSave(id)});
+   saveFavorites();saveRemembered();saveCache(true);
+   current=Math.min(current,Math.max(0,viewCards.length-1));
+   exitListSelectMode(false);renderList();render();
+   $('syncStatus').textContent=ids.length+'개 삭제 완료';
+ }catch(e){alert(e.message||'삭제에 실패했습니다.');updateListSelectionUi()}
+ finally{btn.textContent='🗑 삭제';btn.disabled=selectedListIds.size===0}
+}
 function renderList(){
-  const box=$('list');
-
-  if(!viewCards.length){
-    box.innerHTML='<div class="listItem">카드가 없습니다.</div>';
-    return;
-  }
-
-  box.innerHTML=viewCards.map(c=>`
-    <div class="listItem" style="${isRemembered(c.id)?'background:#e5e7eb':isFavorite(c.id)?'background:#fff8dc':''}">
-      <div class="listText" onclick="openCardFromList('${c.id}')">
-        <b>${esc(c.jp)}</b>
-        <div>${esc(c.ko)}</div>
-        <div class="small">
-          ${esc(c.type||'')}
-          ${c.reading?'· '+esc(c.reading):''}
-        </div>
-      </div>
-
-      <button class="mini"
-              onclick="event.stopPropagation();openEdit('${c.id}')">
-        수정
-      </button>
-
-      <button class="mini danger"
-              onclick="event.stopPropagation();deleteCard('${c.id}')">
-        삭제
-      </button>
-    </div>
-  `).join('');
+ const box=$('list');
+ if(!viewCards.length){box.innerHTML='<div class="listItem">카드가 없습니다.</div>';updateListSelectionUi();return}
+ box.innerHTML=viewCards.map(c=>{
+   const id=String(c.id),selected=selectedListIds.has(id);
+   const bg=isRemembered(c.id)?'background:#e5e7eb':isFavorite(c.id)?'background:#fff8dc':'';
+   return `<div class="listItem selectable ${selected?'selected':''}" style="${bg}"
+     onpointerdown="listPointerDown(event,'${esc(id)}')"
+     onpointerup="listPointerUp(event,'${esc(id)}')"
+     onpointercancel="listPointerCancel(event)"
+     onpointerleave="listPointerCancel(event)">
+     <span class="list-check"></span>
+     <div class="listText">
+       <b>${esc(c.jp)}</b><div>${esc(c.ko)}</div>
+       <div class="small">${esc(c.type||'')}${c.reading?' · '+esc(c.reading):''}</div>
+     </div>
+   </div>`;
+ }).join('');
+ updateListSelectionUi();
 }
 
 $('search').addEventListener('input',()=>{current=0;applyFilter(true)});
