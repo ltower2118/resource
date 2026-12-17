@@ -804,7 +804,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어64</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어64.1</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -2019,6 +2019,55 @@ function setViewHighlightOpacity(v){
  if($('viewHighlightOpacityValue'))$('viewHighlightOpacityValue').textContent=n+'%';
 }
 
+
+/* ===== R64.1 공통 필기 좌표계 =====
+   View/수정화면의 서로 다른 DOM 높이에 좌표를 비례시키지 않고,
+   메모 콘텐츠 폭을 1000으로 환산한 논리 좌표(x,y)를 저장한다.
+*/
+const INK_CANON_W=1000;
+
+function inkContentMetrics(textEl){
+ const w=Math.max(1,textEl?.clientWidth||1);
+ const h=Math.max(1,textEl?.scrollHeight||textEl?.getBoundingClientRect()?.height||1);
+ return {w,h,scale:INK_CANON_W/w,canonH:h*(INK_CANON_W/w)};
+}
+function strokePointsToPixels(st,metrics){
+ const pts=Array.isArray(st?.p)?st.p:[];
+ // R64.1: a=absolute canonical coordinates
+ if(st&&st.a===1){
+   return pts.map(q=>[
+     (Number(q[0])||0)/metrics.scale,
+     (Number(q[1])||0)/metrics.scale
+   ]);
+ }
+ // 구버전: normalized x/y. 최초 로드 시 현재 콘텐츠 기준으로 표시
+ return pts.map(q=>[
+   (Number(q[0])||0)*metrics.w,
+   (Number(q[1])||0)*metrics.h
+ ]);
+}
+function eventToCanonicalPoint(e,svg,textEl){
+ const r=svg.getBoundingClientRect();
+ const m=inkContentMetrics(textEl);
+ const x=Math.max(0,Math.min(m.w,e.clientX-r.left));
+ const y=Math.max(0,Math.min(m.h,e.clientY-r.top));
+ return [
+   Math.round(x*m.scale*10)/10,
+   Math.round(y*m.scale*10)/10
+ ];
+}
+function migrateInkToCanonical(strokes,textEl){
+ const m=inkContentMetrics(textEl);
+ return (strokes||[]).map(st=>{
+   if(st&&st.a===1)return st;
+   const p=(st.p||[]).map(q=>[
+     Math.round((Number(q[0])||0)*m.w*m.scale*10)/10,
+     Math.round((Number(q[1])||0)*m.h*m.scale*10)/10
+   ]);
+   return {...st,a:1,p};
+ });
+}
+
 function parseViewInk(raw){
  if(!raw)return [];
  try{
@@ -2069,33 +2118,37 @@ function pathFromNormPoints(points,w,h){
 }
 
 function renderViewInk(){
- const svg=$('memoViewSvg'),size=getMemoInkSize();
+ const svg=$('memoViewSvg'),text=$('cardMemoText'),m=inkContentMetrics(text);
+ const size={w:m.w,h:m.h};
  svg.setAttribute('viewBox',`0 0 ${size.w} ${size.h}`);
  svg.setAttribute('preserveAspectRatio','none');
  const wrap=$('memoInkWrap');
- wrap.style.removeProperty('min-height');
- wrap.style.removeProperty('height');
- svg.style.height=size.h+'px';
- svg.style.top='0px';
- svg.style.bottom='auto';
- svg.innerHTML='';
- viewInkStrokes.forEach((s,i)=>{
-  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-  path.setAttribute('d',pathFromNormPoints(s.p,size.w,size.h));
-  path.dataset.index=i;
-  if(s.t==='highlight'){
-    path.setAttribute('stroke',s.c||'#ffe94d');
-    path.setAttribute('stroke-width',String(s.w||9));
-    path.setAttribute('stroke-opacity',String(Number.isFinite(Number(s.o))?Number(s.o):.38));
-    path.style.mixBlendMode='multiply';
+ wrap.style.removeProperty('min-height');wrap.style.removeProperty('height');
+ svg.style.height=size.h+'px';svg.style.top='0px';svg.style.bottom='auto';svg.innerHTML='';
+
+ viewInkStrokes.forEach((st,i)=>{
+   const pix=strokePointsToPixels(st,m);
+   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+   path.setAttribute('d',pathFromPixelPoints(pix));
+   path.dataset.index=i;
+   if(st.t==='highlight'){
+     path.setAttribute('stroke',st.c||'#ffe94d');path.setAttribute('stroke-width',String(st.w||9));
+     path.setAttribute('stroke-opacity',String(Number.isFinite(Number(st.o))?Number(st.o):.38));path.style.mixBlendMode='multiply';
    }else{
-    path.setAttribute('stroke',s.c||'#1f2937');
-    path.setAttribute('stroke-width',String(s.w||4));
-    path.setAttribute('stroke-opacity',String(Number.isFinite(Number(s.o))?Number(s.o):.92));
+     path.setAttribute('stroke',st.c||'#1f2937');path.setAttribute('stroke-width',String(st.w||4));
+     path.setAttribute('stroke-opacity',String(Number.isFinite(Number(st.o))?Number(st.o):.92));
    }
-  svg.appendChild(path);
+   svg.appendChild(path);
  });
 }
+function pathFromPixelPoints(p){
+ if(!p||!p.length)return '';
+ if(p.length===1)return `M ${p[0][0]} ${p[0][1]} l .1 .1`;
+ let d=`M ${p[0][0]} ${p[0][1]}`;
+ for(let i=1;i<p.length;i++)d+=` L ${p[i][0]} ${p[i][1]}`;
+ return d;
+}
+
 
 function loadViewInk(raw){
  viewInkStrokes=parseViewInk(raw);
@@ -2151,23 +2204,51 @@ function setEditorInkTool(tool){
  $('editorPenSettings')?.classList.toggle('show',tool==='pen');$('editorHighlightSettings')?.classList.toggle('show',tool==='highlight');
 }
 function getEditorInkSize(){
- const e=$('memoEditor');
- return {w:Math.max(1,e.clientWidth),h:Math.max(1,e.scrollHeight,e.getBoundingClientRect().height)};
+ const e=$('memoEditor'),m=inkContentMetrics(e);
+ return {w:m.w,h:m.h,metrics:m};
 }
 function renderEditorInk(raw){
  if(raw!==undefined)editorInkStrokes=parseViewInk(raw);
- const svg=$('memoEditSvg'),z=getEditorInkSize();$('memoEditInkWrap').style.minHeight=z.h+'px';svg.setAttribute('viewBox',`0 0 ${z.w} ${z.h}`);svg.style.height=z.h+'px';svg.innerHTML='';
- editorInkStrokes.forEach((st,i)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',pathFromNormPoints(st.p,z.w,z.h));p.dataset.index=i;if(st.t==='highlight'){p.setAttribute('stroke',st.c||'#ffe94d');p.setAttribute('stroke-width',String(st.w||9));p.setAttribute('stroke-opacity',String(Number.isFinite(Number(st.o))?Number(st.o):.38));p.style.mixBlendMode='multiply'}else{p.setAttribute('stroke',st.c||'#1f2937');p.setAttribute('stroke-width',String(st.w||4));p.setAttribute('stroke-opacity','.92')}svg.appendChild(p)});
- editorPenData=JSON.stringify({v:2,strokes:editorInkStrokes});
+ const svg=$('memoEditSvg'),z=getEditorInkSize(),m=z.metrics;
+ $('memoEditInkWrap').style.minHeight=z.h+'px';
+ svg.setAttribute('viewBox',`0 0 ${z.w} ${z.h}`);
+ svg.setAttribute('preserveAspectRatio','none');
+ svg.style.height=z.h+'px';svg.innerHTML='';
+ editorInkStrokes.forEach((st,i)=>{
+   const pix=strokePointsToPixels(st,m);
+   const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+   p.setAttribute('d',pathFromPixelPoints(pix));p.dataset.index=i;
+   if(st.t==='highlight'){
+     p.setAttribute('stroke',st.c||'#ffe94d');p.setAttribute('stroke-width',String(st.w||9));
+     p.setAttribute('stroke-opacity',String(Number.isFinite(Number(st.o))?Number(st.o):.38));p.style.mixBlendMode='multiply';
+   }else{
+     p.setAttribute('stroke',st.c||'#1f2937');p.setAttribute('stroke-width',String(st.w||4));p.setAttribute('stroke-opacity','.92');
+   }
+   svg.appendChild(p);
+ });
+ editorPenData=JSON.stringify({v:3,coord:'canonical1000',strokes:editorInkStrokes});
 }
-function editorInkPoint(e){const r=$('memoEditSvg').getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)))]}
-function eraseEditorInkAt(pt){const z=getEditorInkSize(),px=pt[0]*z.w,py=pt[1]*z.h;let bi=-1,bd=Infinity;editorInkStrokes.forEach((st,i)=>{const q=(st.p||[]).map(x=>[x[0]*z.w,x[1]*z.h]);for(let j=1;j<q.length;j++){const d=distanceToSegment(px,py,q[j-1][0],q[j-1][1],q[j][0],q[j][1]);if(d<bd){bd=d;bi=i}}});if(bi>=0&&bd<24){editorInkStrokes.splice(bi,1);renderEditorInk()}}
+function editorInkPoint(e){
+ return eventToCanonicalPoint(e,$('memoEditSvg'),$('memoEditor'));
+}
+function eraseEditorInkAt(pt){
+ const m=inkContentMetrics($('memoEditor'));
+ const px=pt[0]/m.scale,py=pt[1]/m.scale;let bi=-1,bd=Infinity;
+ editorInkStrokes.forEach((st,i)=>{
+   const q=strokePointsToPixels(st,m);
+   for(let j=1;j<q.length;j++){
+     const d=distanceToSegment(px,py,q[j-1][0],q[j-1][1],q[j][0],q[j][1]);
+     if(d<bd){bd=d;bi=i}
+   }
+ });
+ if(bi>=0&&bd<24){editorInkStrokes.splice(bi,1);renderEditorInk()}
+}
 function undoEditorInk(){if(editorInkStrokes.length){editorInkStrokes.pop();renderEditorInk()}}
 function clearEditorInk(){if(editorInkStrokes.length&&confirm('이 카드의 필기를 모두 지울까요?')){editorInkStrokes=[];renderEditorInk()}}
 function editorScrollTop(){document.querySelector('.editor-scroll')?.scrollTo({top:0,behavior:'smooth'})}
 const memoEditSvg=$('memoEditSvg');
-memoEditSvg.addEventListener('pointerdown',e=>{if(e.pointerType!=='pen')return;e.preventDefault();e.stopPropagation();const pt=editorInkPoint(e);if(editorInkTool==='eraser'){eraseEditorInkAt(pt);return}if(editorInkTool!=='pen'&&editorInkTool!=='highlight')return;editorInkDrawing=true;editorInkPointerId=e.pointerId;editorInkCurrent=editorInkTool==='highlight'?{t:'highlight',w:editorHighlightWidth,c:editorHighlightColor,o:editorHighlightOpacity,p:[pt]}:{t:'pen',w:editorPenWidth,c:editorPenColor,o:.92,p:[pt]};editorInkStrokes.push(editorInkCurrent);renderEditorInk()});
-memoEditSvg.addEventListener('pointermove',e=>{if(!editorInkDrawing||e.pointerType!=='pen'||e.pointerId!==editorInkPointerId)return;e.preventDefault();const pt=editorInkPoint(e),a=editorInkCurrent.p,l=a[a.length-1];if(Math.hypot(pt[0]-l[0],pt[1]-l[1])<.003)return;a.push([Math.round(pt[0]*10000)/10000,Math.round(pt[1]*10000)/10000]);renderEditorInk()});
+memoEditSvg.addEventListener('pointerdown',e=>{if(e.pointerType!=='pen')return;e.preventDefault();e.stopPropagation();const pt=editorInkPoint(e);if(editorInkTool==='eraser'){eraseEditorInkAt(pt);return}if(editorInkTool!=='pen'&&editorInkTool!=='highlight')return;editorInkDrawing=true;editorInkPointerId=e.pointerId;editorInkCurrent=editorInkTool==='highlight'?{a:1,t:'highlight',w:editorHighlightWidth,c:editorHighlightColor,o:editorHighlightOpacity,p:[pt]}:{a:1,t:'pen',w:editorPenWidth,c:editorPenColor,o:.92,p:[pt]};editorInkStrokes.push(editorInkCurrent);renderEditorInk()});
+memoEditSvg.addEventListener('pointermove',e=>{if(!editorInkDrawing||e.pointerType!=='pen'||e.pointerId!==editorInkPointerId)return;e.preventDefault();const pt=editorInkPoint(e),a=editorInkCurrent.p,l=a[a.length-1];if(Math.hypot(pt[0]-l[0],pt[1]-l[1])<2)return;a.push(pt);renderEditorInk()});
 function finishEditorInk(e){if(!editorInkDrawing||e?.pointerType!=='pen')return;editorInkDrawing=false;editorInkPointerId=null;editorInkCurrent=null;renderEditorInk()}
 memoEditSvg.addEventListener('pointerup',finishEditorInk);memoEditSvg.addEventListener('pointercancel',finishEditorInk);
 
@@ -2574,10 +2655,15 @@ function openEdit(id){
   $('ko').value=c.ko||'';
   setMemoHtml(c.memo||'');
   editorPenData=String(c.penData||'');
+  let loaded=parseViewInk(editorPenData);
+  // 구버전 좌표는 현재 본문(View)에 보이는 위치를 기준으로 공통 좌표로 1회 변환
+  loaded=migrateInkToCanonical(loaded,$('cardMemoText'));
+  editorInkStrokes=loaded;
+  editorPenData=JSON.stringify({v:3,coord:'canonical1000',strokes:editorInkStrokes});
   setEditorInkTool('scroll');
 
   editor.showModal();
-  requestAnimationFrame(()=>requestAnimationFrame(()=>renderEditorInk(editorPenData)));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>renderEditorInk()));
 }
 
 async function saveCard(e){
@@ -2603,7 +2689,7 @@ async function saveCard(e){
     ko:$('ko').value.trim(),
     memo:getMemoHtml(),
     // 수정 저장 시 View의 S펜/형광 데이터를 절대 빈 값으로 덮지 않음
-    penData:JSON.stringify({v:2,strokes:editorInkStrokes})
+    penData:JSON.stringify({v:3,coord:'canonical1000',strokes:editorInkStrokes})
   };
 
   if(!card.jp&&!card.reading&&!card.ko&&!plainMemoText(card.memo).trim()){
@@ -2635,7 +2721,7 @@ async function saveCard(e){
 
     // 수정화면에서 편집한 S펜/형광 필기를 전용 API로 확실히 저장
     if(card.id){
-      const penData=card.penData||JSON.stringify({v:2,strokes:[]});
+      const penData=card.penData||JSON.stringify({v:3,coord:'canonical1000',strokes:[]});
       await saveRequest('penUpdate',{id:card.id,penData});
       backupPenData(card.id,penData);
       clearQueuedPenSave(card.id);
