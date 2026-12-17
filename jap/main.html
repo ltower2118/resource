@@ -800,11 +800,15 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 .drive-image-wrap{position:relative;margin:10px 0}.memo .drive-image-actions{display:none}.memo-editor .drive-image-actions{display:flex;justify-content:center;gap:6px;margin-top:5px}
 .drive-image-actions button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:800}
 .drive-upload-status{font-size:11px;color:#64748b;margin:5px 0}
+
+.app-version{display:inline-flex;margin-left:6px;padding:2px 6px;border-radius:7px;background:#eef2f7;color:#64748b;font-size:10px;font-weight:800;vertical-align:middle}
+.bottom-favorite{position:absolute;right:14px;bottom:12px;z-index:9;width:44px;height:44px;border:1px solid #d7dde5;border-radius:50%;background:rgba(255,255,255,.96);font-size:28px;line-height:1;color:#e4ad18;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.bottom-favorite.on{background:#fff8dc;border-color:#efc84a}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어64.1</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R64.3</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -829,6 +833,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
   </div>
 </div>
 </div>
+<button id="favBtn" type="button" class="bottom-favorite" onclick="toggleFavorite()" aria-label="즐겨찾기">☆</button>
 <button type="button" class="gemini-card-btn" onclick="openGemini()">✦ Gemini AI</button>
 <button type="button" class="kana-card-btn" onclick="openKanaChart()">あ 가나표</button>
 <div class="hint">한 번 터치: 한글발음 · 뜻 <br>메모 보기 · 좌우 밀기: 카드 이동<br>Made by Ai & Ha You Sin</div>
@@ -951,6 +956,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
+const APP_VERSION='R64.3';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
