@@ -780,7 +780,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어63.1</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어63.2</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -1128,7 +1128,6 @@ function toggleFavoriteFilter(){
   applyFilter(false);
 }
 function goRandomCard(){
-  commitViewInkLocal();
   $('menu').classList.add('hidden');
   if(!viewCards.length){
     alert('표시할 카드가 없습니다.');
@@ -1906,7 +1905,7 @@ let viewInkDrawing=false;
 let viewInkCurrent=null;
 let viewInkPointerId=null;
 let viewInkSaveTimer=null;
-let editorPenData='';editorInkStrokes=[];
+let editorPenData='';
 
 function setViewInkTool(tool){
  viewInkTool=tool;
@@ -2244,7 +2243,6 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#longPressEdit
 flash.addEventListener('pointerdown',e=>{
  startLongPress(e);
  if(e.target.closest('a,iframe,img.memo-image,.memo-youtube,.image-viewer'))return;
- if((e.pointerType==='pen'&&viewInkTool!=='scroll')||e.target.closest('.view-ink-toolbar'))return;
  if(animating||!viewCards.length)return;
  dragging=true;moved=false;startX=e.clientX;startY=e.clientY;currentX=0;
  setSwipeDragging(true);
@@ -2304,7 +2302,6 @@ function swipe(step){
  }
 
  setTimeout(()=>{
-  commitViewInkLocal();
   current=(current+step+viewCards.length)%viewCards.length;
 
   // 보이는 프리뷰와 같은 내용을 현재 카드에 즉시 교체.
@@ -2453,7 +2450,6 @@ document.addEventListener('pointerdown',e=>{if(!$('menu').classList.contains('hi
 function openJump(){if(!viewCards.length)return;$('jumpInput').value=current+1;$('jumpInput').max=viewCards.length;$('quickNumbers').innerHTML=Array.from({length:viewCards.length},(_,i)=>`<button class="${i===current?'current':''}" onclick="jumpTo(${i+1})">${i+1}</button>`).join('');jumpDialog.showModal();setTimeout(()=>$('quickNumbers').querySelector('.current')?.scrollIntoView({block:'center'}),20)}
 function jumpFromInput(){const n=parseInt($('jumpInput').value,10);if(n>=1&&n<=viewCards.length)jumpTo(n)}
 function jumpTo(n){
- commitViewInkLocal();
  current=n-1;render();jumpDialog.close();
 }
 
@@ -2470,6 +2466,8 @@ function openAdd(){
   ['id','jp','reading','ko'].forEach(x=>$(x).value='');
   $('memoEditor').innerHTML='';
   editorPenData='';
+  editorInkStrokes=[];
+  setEditorInkTool('scroll');
   if($('memoEditSvg'))$('memoEditSvg').innerHTML='';
   refreshTypeOptions();
   editor.showModal();
@@ -2477,16 +2475,10 @@ function openAdd(){
 function editCurrent(){
   $('menu').classList.add('hidden');
   if(!viewCards.length)return;
-  // 저장 타이머를 기다리지 않고 현재 필기를 먼저 로컬 카드에 확정
-  commitViewInkLocal();
   openEdit(viewCards[current].id);
 }
 function openEdit(id){
  if($('editorSaveStatus')){$('editorSaveStatus').textContent='';$('editorSaveStatus').className='editor-save-status';}
-  // 현재 카드라면 수정창을 열기 직전 필기를 확정
-  if(viewCards.length && String(viewCards[current]?.id||'')===String(id)){
-    commitViewInkLocal();
-  }
   const c=cards.find(x=>String(x.id)===String(id));
   if(!c)return;
 
@@ -2508,6 +2500,7 @@ function openEdit(id){
   $('ko').value=c.ko||'';
   setMemoHtml(c.memo||'');
   editorPenData=String(c.penData||'');
+  setEditorInkTool('scroll');
 
   editor.showModal();
   requestAnimationFrame(()=>requestAnimationFrame(()=>renderEditorInk(editorPenData)));
@@ -2566,6 +2559,14 @@ async function saveCard(e){
     if(i>=0) cards[i]={...cards[i],...normalized};
     else cards.push(normalized);
 
+    // 수정화면에서 편집한 S펜/형광 필기를 전용 API로 확실히 저장
+    if(card.id){
+      const penData=card.penData||JSON.stringify({v:2,strokes:[]});
+      await saveRequest('penUpdate',{id:card.id,penData});
+      backupPenData(card.id,penData);
+      clearQueuedPenSave(card.id);
+    }
+
     // 기존 카드에서 번호가 변경된 경우에만 Google Sheet 행 1개 이동
     if(action==='update' && Number.isInteger(desiredOrder) && desiredOrder>=1 && desiredOrder<=cards.length && desiredOrder!==originalOrder){
       await saveRequest('move',{id:card.id,to:desiredOrder});
@@ -2603,7 +2604,6 @@ async function deleteCard(id){if(!confirm('이 카드를 삭제할까요?'))retu
 function showList(){$('menu').classList.add('hidden');renderList();$('listView').classList.remove('hidden')}
 function hideList(){$('listView').classList.add('hidden')}
 function openCardFromList(id){
-  commitViewInkLocal();
   const idx=viewCards.findIndex(c=>String(c.id)===String(id));
 
   if(idx<0){
@@ -2654,15 +2654,6 @@ $('filter').addEventListener('change',()=>{current=0;applyFilter(true);saveStudy
 
 window.addEventListener('resize',()=>{
  if($('editor')?.open)renderEditorInk(editorPenData);
-});
-
-window.addEventListener('pagehide',()=>{
- try{if(viewCards.length)commitViewInkLocal()}catch(_){}
-});
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='hidden'){
-  try{if(viewCards.length)commitViewInkLocal()}catch(_){}
- }
 });
 
 /* 이미지 기능 이전의 안정적인 시작 방식 */
