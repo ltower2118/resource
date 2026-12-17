@@ -908,7 +908,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R68.1</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R68.2</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -1053,7 +1053,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R68.1';
+const APP_VERSION='R68.2';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -1294,31 +1294,142 @@ function chooseDriveImage(){$('driveImageInput').click()}
 function fileToDataUrl(file){
  return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=reject;r.readAsDataURL(file)});
 }
+
+/* R68.2 이미지 자동 최적화
+   - 긴 변 최대 1600px
+   - 작은 이미지는 확대하지 않음
+   - 사진은 JPEG 0.84로 압축
+   - 투명 PNG는 PNG 유지
+   - GIF는 애니메이션 보존을 위해 원본 유지
+*/
+async function optimizeImageForUpload(file){
+ const originalBytes=file.size||0;
+ const originalType=String(file.type||'').toLowerCase();
+
+ // GIF는 canvas로 변환하면 애니메이션이 사라지므로 원본 유지
+ if(originalType==='image/gif'){
+   return {
+     dataUrl:await fileToDataUrl(file),
+     mimeType:'image/gif',
+     name:file.name,
+     originalBytes,
+     optimizedBytes:originalBytes,
+     resized:false
+   };
+ }
+
+ const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+ const ow=bitmap.width,oh=bitmap.height;
+ const maxSide=1600;
+ const scale=Math.min(1,maxSide/Math.max(ow,oh));
+ const w=Math.max(1,Math.round(ow*scale));
+ const h=Math.max(1,Math.round(oh*scale));
+
+ const canvas=document.createElement('canvas');
+ canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d',{alpha:true});
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(bitmap,0,0,w,h);
+ if(bitmap.close)bitmap.close();
+
+ // PNG는 투명 픽셀이 있는 경우 PNG 유지. 일반 사진 PNG는 JPEG로 줄임.
+ let hasAlpha=false;
+ if(originalType==='image/png'){
+   try{
+     const data=ctx.getImageData(0,0,w,h).data;
+     // 전체 픽셀 검사 대신 샘플링하여 모바일 메모리/속도 부담 감소
+     const step=Math.max(4,Math.floor(data.length/40000/4)*4);
+     for(let i=3;i<data.length;i+=step){
+       if(data[i]<250){hasAlpha=true;break}
+     }
+   }catch(_){hasAlpha=true}
+ }
+
+ let outType=hasAlpha?'image/png':'image/jpeg';
+ let quality=hasAlpha?undefined:.84;
+ let blob=await new Promise(resolve=>canvas.toBlob(resolve,outType,quality));
+
+ if(!blob)throw new Error('이미지 최적화에 실패했습니다.');
+
+ // 최적화본이 원본보다 오히려 큰 경우, 리사이즈가 필요 없었다면 원본 사용
+ if(blob.size>=originalBytes && scale===1){
+   return {
+     dataUrl:await fileToDataUrl(file),
+     mimeType:originalType||'image/jpeg',
+     name:file.name,
+     originalBytes,
+     optimizedBytes:originalBytes,
+     resized:false
+   };
+ }
+
+ const dataUrl=await new Promise((resolve,reject)=>{
+   const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=reject;r.readAsDataURL(blob);
+ });
+
+ const base=String(file.name||'image').replace(/\.[^.]+$/,'');
+ const ext=outType==='image/png'?'.png':'.jpg';
+ return {
+   dataUrl,
+   mimeType:outType,
+   name:base+ext,
+   originalBytes,
+   optimizedBytes:blob.size,
+   resized:scale<1,
+   width:w,
+   height:h
+ };
+}
+
+function formatBytes(n){
+ n=Number(n)||0;
+ if(n<1024)return n+'B';
+ if(n<1024*1024)return (n/1024).toFixed(0)+'KB';
+ return (n/1024/1024).toFixed(1)+'MB';
+}
+
 async function uploadDriveImage(input){
  const file=input.files&&input.files[0];if(!file)return;
  if(!/^image\//i.test(file.type)){alert('이미지 파일만 선택할 수 있습니다.');input.value='';return}
- if(file.size>8*1024*1024){alert('이미지는 8MB 이하로 선택하세요.');input.value='';return}
- const st=$('driveUploadStatus');st.textContent='Google Drive jap/images에 업로드 중…';
+ if(file.size>20*1024*1024){alert('원본 이미지는 20MB 이하로 선택하세요.');input.value='';return}
+
+ const st=$('driveUploadStatus');
+ st.textContent='이미지를 선명하게 유지하면서 자동 최적화 중…';
+
  try{
-  const dataUrl=await fileToDataUrl(file);
-  const j=await saveRequest('imageUpload',{name:file.name,mimeType:file.type,dataUrl});
-  const im=j.image||{};
-  if(!im.id||!im.url)throw new Error('이미지 업로드 응답이 올바르지 않습니다.');
-  const html='<div class="drive-image-wrap" data-drive-id="'+esc(im.id)+'"><img class="memo-image drive-image-card" src="'+esc(im.url)+'" alt="'+esc(file.name)+'" data-drive-id="'+esc(im.id)+'"><div class="drive-image-actions"><button type="button" onclick="replaceDriveImage(this)">교체</button><button type="button" onclick="removeDriveImage(this)">삭제</button></div></div><br>';
-  if(replaceDriveTarget){
-    const oldId=replaceDriveTarget.dataset.driveId||'';
-    const box=document.createElement('div');box.innerHTML=html;
-    replaceDriveTarget.replaceWith(...box.childNodes);
-    replaceDriveTarget=null;
-    if(oldId){try{await saveRequest('imageDelete',{fileId:oldId})}catch(_){}}
-  }else{
-    $('memoEditor').focus();document.execCommand('insertHTML',false,html);
-  }
-  st.textContent='✓ 이미지 업로드 완료';
-  
- }catch(e){st.textContent='업로드 실패 · '+(e.message||e)}
- finally{input.value=''}
+   const opt=await optimizeImageForUpload(file);
+   st.textContent='최적화 '+formatBytes(opt.originalBytes)+' → '+formatBytes(opt.optimizedBytes)+' · Google Drive 업로드 중…';
+
+   const j=await saveRequest('imageUpload',{
+     name:opt.name,
+     mimeType:opt.mimeType,
+     dataUrl:opt.dataUrl
+   });
+   const im=j.image||{};
+   if(!im.id||!im.url)throw new Error('이미지 업로드 응답이 올바르지 않습니다.');
+
+   const html='<div class="drive-image-wrap" data-drive-id="'+esc(im.id)+'"><img class="memo-image drive-image-card" src="'+esc(im.url)+'" alt="'+esc(opt.name)+'" data-drive-id="'+esc(im.id)+'"><div class="drive-image-actions"><button type="button" onclick="replaceDriveImage(this)">교체</button><button type="button" onclick="removeDriveImage(this)">삭제</button></div></div><br>';
+
+   if(replaceDriveTarget){
+     const oldId=replaceDriveTarget.dataset.driveId||'';
+     const box=document.createElement('div');box.innerHTML=html;
+     replaceDriveTarget.replaceWith(...box.childNodes);
+     replaceDriveTarget=null;
+     if(oldId){try{await saveRequest('imageDelete',{fileId:oldId})}catch(_){}}
+   }else{
+     $('memoEditor').focus();
+     document.execCommand('insertHTML',false,html);
+   }
+
+   st.textContent='✓ 이미지 최적화·업로드 완료 · '+formatBytes(opt.optimizedBytes)+(opt.width?' · '+opt.width+'×'+opt.height:'');
+ }catch(e){
+   st.textContent='업로드 실패 · '+(e.message||e);
+ }finally{
+   input.value='';
+ }
 }
+
 let replaceDriveTarget=null;
 function replaceDriveImage(btn){
  replaceDriveTarget=btn.closest('.drive-image-wrap');
