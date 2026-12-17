@@ -803,11 +803,45 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 
 .app-version{display:inline-flex;margin-left:6px;padding:2px 6px;border-radius:7px;background:#eef2f7;color:#64748b;font-size:10px;font-weight:800;vertical-align:middle}
 
+
+/* ===== R64.5 View/Edit 동일 메모 레이아웃 ===== */
+:root{
+  --memo-font-size:17px;
+  --memo-line-height:1.72;
+  --memo-pad-x:10px;
+}
+/* 수정 스크롤 상단 여백 제거: sticky 툴바가 카드수정 헤더 바로 아래에 붙음 */
+#editor .editor-scroll{padding-top:0!important}
+#editor .editor-content{padding-top:0!important}
+#editorUnifiedToolbar{
+  top:0!important;
+  margin-top:0!important;
+  border-top-left-radius:0;
+  border-top-right-radius:0;
+}
+/* View와 Edit 메모의 실제 텍스트 박스를 동일 규격으로 */
+#cardMemoText,#memoEditor{
+  box-sizing:border-box!important;
+  width:100%!important;
+  padding-left:var(--memo-pad-x)!important;
+  padding-right:var(--memo-pad-x)!important;
+  font-size:var(--memo-font-size)!important;
+  line-height:var(--memo-line-height)!important;
+  letter-spacing:normal!important;
+  word-spacing:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+/* SVG도 동일한 텍스트 박스의 content 좌표를 사용 */
+#memoInkWrap,#memoEditInkWrap{
+  box-sizing:border-box!important;
+  width:100%!important;
+}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R64.4</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R64.5</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -954,7 +988,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R64.4';
+const APP_VERSION='R64.5';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -2029,19 +2063,39 @@ function setViewHighlightOpacity(v){
    저장 당시 수정 메모의 폭/높이와 픽셀 좌표를 함께 저장한다.
    View에서는 전체 높이 비율로 늘리지 않고 '폭 배율' 하나만 x/y 모두에 적용한다.
 */
-function inkV4Metrics(el){
- return {w:Math.max(1,el?.clientWidth||1),h:Math.max(1,el?.scrollHeight||el?.getBoundingClientRect()?.height||1)};
+
+function memoLayoutBox(el){
+ const cs=getComputedStyle(el);
+ const pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0;
+ const pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0;
+ const outerW=Math.max(1,el.clientWidth);
+ const contentW=Math.max(1,outerW-pl-pr);
+ const outerH=Math.max(1,el.scrollHeight);
+ const contentH=Math.max(1,outerH-pt-pb);
+ return {outerW,outerH,contentW,contentH,pl,pr,pt,pb};
 }
-function v4PointsToPixels(st,currentW){
+
+function inkV4Metrics(el){
+ const b=memoLayoutBox(el);
+ return {w:b.contentW,h:b.contentH,pl:b.pl,pt:b.pt};
+}
+function v4PointsToPixels(st,currentW,currentEl){
  if(st?.v4===1 && st.sw>0){
-   const scale=currentW/Number(st.sw);
-   return (st.p||[]).map(q=>[(Number(q[0])||0)*scale,(Number(q[1])||0)*scale]);
+   const box=memoLayoutBox(currentEl);
+   const scale=box.contentW/Number(st.sw);
+   return (st.p||[]).map(q=>[
+     box.pl+(Number(q[0])||0)*scale,
+     box.pt+(Number(q[1])||0)*scale
+   ]);
  }
  return null;
 }
 function editorEventPixelPoint(e){
- const svg=$('memoEditSvg'),r=svg.getBoundingClientRect();
- return [Math.max(0,e.clientX-r.left),Math.max(0,e.clientY-r.top)];
+ const svg=$('memoEditSvg'),r=svg.getBoundingClientRect(),box=memoLayoutBox($('memoEditor'));
+ return [
+   Math.max(0,Math.min(box.contentW,e.clientX-r.left-box.pl)),
+   Math.max(0,Math.min(box.contentH,e.clientY-r.top-box.pt))
+ ];
 }
 
 /* ===== R64.1 공통 필기 좌표계 =====
@@ -2055,9 +2109,9 @@ function inkContentMetrics(textEl){
  const h=Math.max(1,textEl?.scrollHeight||textEl?.getBoundingClientRect()?.height||1);
  return {w,h,scale:INK_CANON_W/w,canonH:h*(INK_CANON_W/w)};
 }
-function strokePointsToPixels(st,metrics){
+function strokePointsToPixels(st,metrics,currentEl){
  const pts=Array.isArray(st?.p)?st.p:[];
- const v4=v4PointsToPixels(st,metrics.w);
+ const v4=v4PointsToPixels(st,metrics.w,currentEl);
  if(v4)return v4;
  // R64.1: a=absolute canonical coordinates
  if(st&&st.a===1){
@@ -2144,8 +2198,9 @@ function pathFromNormPoints(points,w,h){
 }
 
 function renderViewInk(){
- const svg=$('memoViewSvg'),text=$('cardMemoText'),m=inkContentMetrics(text);
- const size={w:m.w,h:m.h};
+ const svg=$('memoViewSvg'),text=$('cardMemoText'),box=memoLayoutBox(text);
+ const m={w:box.contentW,h:box.contentH,pl:box.pl,pt:box.pt};
+ const size={w:box.outerW,h:box.outerH};
  svg.setAttribute('viewBox',`0 0 ${size.w} ${size.h}`);
  svg.setAttribute('preserveAspectRatio','none');
  const wrap=$('memoInkWrap');
@@ -2153,7 +2208,7 @@ function renderViewInk(){
  svg.style.height=size.h+'px';svg.style.top='0px';svg.style.bottom='auto';svg.innerHTML='';
 
  viewInkStrokes.forEach((st,i)=>{
-   const pix=strokePointsToPixels(st,m);
+   const pix=strokePointsToPixels(st,m,text);
    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
    path.setAttribute('d',pathFromPixelPoints(pix));
    path.dataset.index=i;
@@ -2230,8 +2285,9 @@ function setEditorInkTool(tool){
  $('editorPenSettings')?.classList.toggle('show',tool==='pen');$('editorHighlightSettings')?.classList.toggle('show',tool==='highlight');
 }
 function getEditorInkSize(){
- const e=$('memoEditor'),m=inkContentMetrics(e);
- return {w:m.w,h:m.h,metrics:m};
+ const e=$('memoEditor'),b=memoLayoutBox(e);
+ const m={w:b.contentW,h:b.contentH,pl:b.pl,pt:b.pt};
+ return {w:b.outerW,h:b.outerH,metrics:m};
 }
 function renderEditorInk(raw){
  if(raw!==undefined)editorInkStrokes=parseViewInk(raw);
@@ -2241,7 +2297,7 @@ function renderEditorInk(raw){
  svg.setAttribute('preserveAspectRatio','none');
  svg.style.height=z.h+'px';svg.innerHTML='';
  editorInkStrokes.forEach((st,i)=>{
-   const pix=strokePointsToPixels(st,m);
+   const pix=strokePointsToPixels(st,m,$('memoEditor'));
    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
    p.setAttribute('d',pathFromPixelPoints(pix));p.dataset.index=i;
    if(st.t==='highlight'){
@@ -2259,9 +2315,9 @@ function editorInkPoint(e){
 }
 function eraseEditorInkAt(pt){
  const m=inkContentMetrics($('memoEditor')),curW=$('memoEditor').clientWidth;
- const px=pt[0],py=pt[1];let bi=-1,bd=Infinity;
+ const eb=memoLayoutBox($('memoEditor'));const px=pt[0]+eb.pl,py=pt[1]+eb.pt;let bi=-1,bd=Infinity;
  editorInkStrokes.forEach((st,i)=>{
-   const q=strokePointsToPixels(st,{...m,w:curW});
+   const q=strokePointsToPixels(st,{...m,w:curW},$('memoEditor'));
    for(let j=1;j<q.length;j++){
      const d=distanceToSegment(px,py,q[j-1][0],q[j-1][1],q[j][0],q[j][1]);
      if(d<bd){bd=d;bi=i}
@@ -2687,12 +2743,15 @@ function openEdit(id){
   let loaded=parseViewInk(editorPenData);
   // 구버전 좌표는 현재 본문(View)에 보이는 위치를 기준으로 공통 좌표로 1회 변환
   const viewEl=$('cardMemoText');
-  const vm=inkContentMetrics(viewEl);
-  const vw=Math.max(1,viewEl.clientWidth);
+  const vb=memoLayoutBox(viewEl);
+  const vm={w:vb.contentW,h:vb.contentH,pl:vb.pl,pt:vb.pt};
   loaded=loaded.map(st=>{
     if(st?.v4===1)return st;
-    const pix=strokePointsToPixels(st,vm);
-    return {...st,v4:1,sw:vw,sh:vm.h,p:pix.map(q=>[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10])};
+    const pix=strokePointsToPixels(st,vm,viewEl);
+    return {...st,v4:1,sw:vb.contentW,sh:vb.contentH,p:pix.map(q=>[
+      Math.round((q[0]-vb.pl)*10)/10,
+      Math.round((q[1]-vb.pt)*10)/10
+    ])};
   });
   editorInkStrokes=loaded;
   editorPenData=JSON.stringify({v:4,coord:'source-pixel-width-scale',strokes:editorInkStrokes});
