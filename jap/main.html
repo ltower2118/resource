@@ -904,11 +904,24 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 .list-delete-bar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:none;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e7eb}
 .list-select-mode .list-delete-bar{display:block}.list-delete-bar button{width:100%;min-height:46px;border:0;border-radius:12px;background:#fff1f2;color:#dc2626;font-weight:900;font-size:15px}
 .list-select-mode #list{padding-bottom:75px}
+
+#cardMemoText img.memo-image{cursor:zoom-in!important;touch-action:manipulation}
+.image-viewer{touch-action:none}
+.image-viewer img{
+  max-width:96vw!important;
+  max-height:92dvh!important;
+  width:auto!important;
+  height:auto!important;
+  object-fit:contain!important;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R68.2</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R68.4</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -1053,7 +1066,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R68.2';
+const APP_VERSION='R68.4';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -1456,16 +1469,37 @@ function memoInsertImage(){
 }
 
 function openMemoImage(src){
- const url=normalizeMemoImageUrl(src);if(!url)return;
- $('imageViewerImg').src=url;
- $('imageViewer').classList.add('show');
- $('imageViewer').setAttribute('aria-hidden','false');
+ const url=String(src||'').trim();
+ if(!url)return;
+ const viewer=$('imageViewer'),img=$('imageViewerImg');
+ img.src=url;
+ viewer.classList.add('show');
+ viewer.setAttribute('aria-hidden','false');
+ document.body.style.overflow='hidden';
 }
 function closeMemoImage(){
- $('imageViewer').classList.remove('show');
- $('imageViewer').setAttribute('aria-hidden','true');
- $('imageViewerImg').removeAttribute('src');
+ const viewer=$('imageViewer'),img=$('imageViewerImg');
+ viewer.classList.remove('show');
+ viewer.setAttribute('aria-hidden','true');
+ img.removeAttribute('src');
+ document.body.style.overflow='';
 }
+
+/* R68.4: 본문 메모의 모든 이미지는 터치/클릭 시 전체화면 확대 */
+$('cardMemoText').addEventListener('click',e=>{
+ const img=e.target.closest('img');
+ if(!img)return;
+ e.preventDefault();
+ e.stopPropagation();
+ openMemoImage(img.currentSrc||img.src);
+});
+$('cardMemoText').addEventListener('pointerup',e=>{
+ const img=e.target.closest('img');
+ if(!img)return;
+ e.preventDefault();
+ e.stopPropagation();
+ openMemoImage(img.currentSrc||img.src);
+});
 
 function getYouTubeVideoId(value=''){
  const url=normalizeMemoUrl(value);if(!url)return '';
@@ -2594,7 +2628,26 @@ async function saveCard(e){
 
     saveCache();
     refreshTypeOptions();
+
+    // R68.3: 저장 후 수정/추가한 카드 ID 위치로 정확히 복귀
+    const returnCardId=String(card.id||'');
     applyFilter(false);
+    if(returnCardId){
+      const returnIndex=viewCards.findIndex(x=>String(x.id)===returnCardId);
+      if(returnIndex>=0){
+        current=returnIndex;
+        render();
+      }else{
+        // 현재 필터 때문에 카드가 숨겨진 경우에는 전체 필터로 전환 후 해당 카드 복귀
+        const filter=$('filter');
+        if(filter&&filter.value!=='all'){
+          filter.value='all';
+          applyFilter(false);
+          const retryIndex=viewCards.findIndex(x=>String(x.id)===returnCardId);
+          if(retryIndex>=0){current=retryIndex;render();}
+        }
+      }
+    }
     $('syncStatus').textContent='저장 완료';
 
     btn.innerHTML='<span>저장 완료 ✓</span>';
