@@ -755,11 +755,23 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
   }
 
 }
+
+/* R62 전체화면 편집 */
+#editor{position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#f4f6f8;box-shadow:none!important}
+#editor::backdrop{background:#f4f6f8}#editor[open]{display:block}
+.editor-full-form{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#f4f6f8}
+.editor-topbar{flex:0 0 auto;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:calc(7px + env(safe-area-inset-top)) 10px 7px;background:#fff;border-bottom:1px solid #e5e7eb;z-index:5}
+.editor-back-btn{border:0;background:transparent;padding:10px 6px;font-size:15px;font-weight:850}.editor-top-title{text-align:center;font-size:17px;font-weight:900}.editor-top-spacer{width:54px}
+.editor-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 26px}.editor-content{width:min(100%,760px);margin:0 auto}
+.editor-bottom{flex:0 0 auto;display:grid;grid-template-columns:1fr 1.35fr;gap:9px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dbe1e8;z-index:6}
+.editor-bottom button{min-height:48px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;font-weight:850;font-size:15px}.editor-bottom .primary{background:var(--main);border-color:var(--main);color:#fff}
+.editor-save-status{min-height:20px;margin:6px 2px;font-size:12px;color:#64748b}.editor-save-status.error{color:#dc2626;font-weight:750}.editor-save-status.ok{color:#15803d;font-weight:750}
+#editor .memo-editor{max-height:none;min-height:300px}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어61</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어62</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -906,29 +918,30 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 
 <dialog id="jumpDialog"><div class="jump-box"><h2>카드 번호 이동</h2><div class="jump-controls"><input id="jumpInput" type="number" min="1" inputmode="numeric"><button onclick="jumpFromInput()">이동</button></div><div id="quickNumbers" class="quick-numbers"></div><button class="jump-close" onclick="jumpDialog.close()">닫기</button></div></dialog>
 
-<dialog id="editor"><form class="modal" onsubmit="saveCard(event)">
-<h2 id="editorTitle">새 카드</h2><input id="id" type="hidden">
+<dialog id="editor">
+<form class="editor-full-form" onsubmit="saveCard(event)">
+<header class="editor-topbar"><button type="button" class="editor-back-btn" onclick="closeEditor()">← 이전</button><div id="editorTitle" class="editor-top-title">새 카드</div><div class="editor-top-spacer"></div></header>
+<div class="editor-scroll"><div class="editor-content">
+<input id="id" type="hidden">
 <div id="orderField" class="field hidden"><label>카드 번호</label><input id="cardOrder" type="number" min="1" inputmode="numeric"><div class="memo-help">번호를 바꾸면 해당 위치로 이동하고 기존 카드는 한 칸씩 자동으로 밀립니다.</div></div>
 <div class="field"><label>종류</label><select id="type"></select></div>
 <div class="field"><label>일본어</label><input id="jp" placeholder="例: 日本語"></div>
 <div class="field"><label>읽는 법</label><input id="reading" placeholder="예: 니혼고"></div>
 <div class="field"><label>한국어 뜻</label><input id="ko" placeholder="예: 일본어"></div>
-<div class="field">
-<label>메모</label>
+<div class="field"><label>메모</label>
 <div class="memo-toolbar">
-  <button type="button" class="memo-tool-btn bold" onmousedown="event.preventDefault()" onclick="memoBold()" title="굵게"><b>B</b></button>
-  <button type="button" class="memo-tool-btn highlight" onmousedown="event.preventDefault()" onclick="memoHighlight()">🖍 형광펜</button>
-  <button type="button" class="memo-tool-btn" onmousedown="event.preventDefault()" onclick="memoClearHighlight()">형광 제거</button>
-  <button type="button" class="memo-tool-btn" onmousedown="event.preventDefault()" onclick="memoInsertImage()">🖼 이미지</button>
+<button type="button" class="memo-tool-btn bold" onmousedown="event.preventDefault()" onclick="memoBold()"><b>B</b></button>
+<button type="button" class="memo-tool-btn highlight" onmousedown="event.preventDefault()" onclick="memoHighlight()">🖍 형광펜</button>
+<button type="button" class="memo-tool-btn" onmousedown="event.preventDefault()" onclick="memoClearHighlight()">형광 제거</button>
+<button type="button" class="memo-tool-btn" onmousedown="event.preventDefault()" onclick="memoInsertImage()">🖼 이미지</button>
 </div>
-<div id="memoEditInkWrap" class="memo-edit-ink-wrap">
-  <div id="memoEditor" class="memo-editor" contenteditable="true"></div>
-  <svg id="memoEditSvg" class="memo-edit-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="memoEditInkWrap" class="memo-edit-ink-wrap"><div id="memoEditor" class="memo-editor" contenteditable="true"></div><svg id="memoEditSvg" class="memo-edit-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div class="memo-help">글자를 선택해 B/형광펜을 적용할 수 있습니다. 이미지 URL 삽입과 기존 S펜 필기 표시를 지원합니다.</div>
+<div class="memo-edit-ink-note">※ 그림 필기의 추가·지우기는 View 화면에서 합니다.</div>
 </div>
-<div class="memo-help">글자를 선택해 B/형광펜을 적용할 수 있습니다. 🖼 이미지 버튼으로 HTTPS 이미지 URL을 삽입할 수 있습니다. View의 S펜·형광 필기도 함께 표시됩니다.</div>
-<div class="memo-edit-ink-note">※ 그림 필기의 추가·지우기는 View 화면에서 합니다. 수정 저장해도 기존 필기는 유지됩니다.</div>
-</div>
-<div class="modal-actions"><button type="button" onclick="editor.close()">취소</button><button id="saveCardBtn" class="primary" type="submit">바로 저장</button></div>
+<div id="editorSaveStatus" class="editor-save-status"></div>
+</div></div>
+<footer class="editor-bottom"><button type="button" onclick="closeEditor()">취소</button><button id="saveCardBtn" class="primary" type="submit">저장</button></footer>
 </form></dialog>
 
 <div id="imageViewer" class="image-viewer" aria-hidden="true">
@@ -1563,6 +1576,22 @@ async function request(action,data={}){
   if(e&&e.name==='AbortError')throw new Error('Apps Script 응답 없음. Code.gs를 새 버전으로 배포했는지 확인하세요.');
   throw e;
  }finally{clearTimeout(timer);}
+}
+
+function wait_(ms){return new Promise(r=>setTimeout(r,ms))}
+async function saveRequest(action,data={}){
+ let lastError=null;
+ for(const delay of [0,700,1600]){
+  if(delay)await wait_(delay);
+  try{return await request(action,data)}
+  catch(e){
+   lastError=e;
+   const m=String(e?.message||e||'');
+   if(!/연결 실패|응답 없음|Failed to fetch|NetworkError|Load failed/i.test(m))throw e;
+   if($('editorSaveStatus'))$('editorSaveStatus').textContent='연결이 불안정하여 자동으로 다시 저장 중…';
+  }
+ }
+ throw lastError||new Error('Apps Script에 연결할 수 없습니다.');
 }
 
 let syncRunning=false;
@@ -2445,7 +2474,12 @@ function jumpTo(n){
  current=n-1;render();jumpDialog.close();
 }
 
+function closeEditor(){
+ const btn=$('saveCardBtn');if(btn&&btn.disabled)return;
+ if($('editor')?.open)$('editor').close();
+}
 function openAdd(){
+ if($('editorSaveStatus')){$('editorSaveStatus').textContent='';$('editorSaveStatus').className='editor-save-status';}
   $('menu').classList.add('hidden');
   $('editorTitle').textContent='새 카드';
   $('orderField').classList.add('hidden');
@@ -2465,6 +2499,7 @@ function editCurrent(){
   openEdit(viewCards[current].id);
 }
 function openEdit(id){
+ if($('editorSaveStatus')){$('editorSaveStatus').textContent='';$('editorSaveStatus').className='editor-save-status';}
   // 현재 카드라면 수정창을 열기 직전 필기를 확정
   if(viewCards.length && String(viewCards[current]?.id||'')===String(id)){
     commitViewInkLocal();
@@ -2532,10 +2567,11 @@ async function saveCard(e){
   btn.disabled=true;
   btn.classList.add('save-btn-loading');
   btn.innerHTML='<span class="save-spinner" aria-hidden="true"></span><span>저장 중...</span>';
+   if($('editorSaveStatus')){$('editorSaveStatus').textContent='Google Sheet에 저장 중입니다…';$('editorSaveStatus').className='editor-save-status';}
 
   try{
     const action=card.id?'update':'add';
-    const j=await request(action,{card});
+    const j=await saveRequest(action,{card});
 
     if(action==='add'&&j.card&&j.card.id){
       card.id=j.card.id;
@@ -2549,7 +2585,7 @@ async function saveCard(e){
 
     // 기존 카드에서 번호가 변경된 경우에만 Google Sheet 행 1개 이동
     if(action==='update' && Number.isInteger(desiredOrder) && desiredOrder>=1 && desiredOrder<=cards.length && desiredOrder!==originalOrder){
-      await request('move',{id:card.id,to:desiredOrder});
+      await saveRequest('move',{id:card.id,to:desiredOrder});
 
       const fromIndex=cards.findIndex(x=>String(x.id)===String(card.id));
       if(fromIndex>=0){
