@@ -849,11 +849,48 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
   visibility:visible!important;
   transform:translateY(0);
 }
+
+/* ===== R66 공통 메모 캔버스 ===== */
+:root{
+ --r66-memo-font:17px;
+ --r66-memo-line:1.72;
+ --r66-memo-pad-x:10px;
+ --r66-memo-pad-y:8px;
+}
+#cardMemoText,#memoEditor{
+ box-sizing:border-box!important;
+ width:100%!important;
+ padding:var(--r66-memo-pad-y) var(--r66-memo-pad-x)!important;
+ margin:0!important;
+ border:0!important;
+ font-family:Arial,"Noto Sans KR","Noto Sans JP",sans-serif!important;
+ font-size:var(--r66-memo-font)!important;
+ line-height:var(--r66-memo-line)!important;
+ font-weight:400;
+ letter-spacing:0!important;
+ word-spacing:0!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ word-break:normal!important;
+}
+#memoInkWrap,#memoEditInkWrap{
+ box-sizing:border-box!important;
+ width:100%!important;
+ padding:0!important;
+ margin:0!important;
+ position:relative!important;
+}
+#memoViewSvg,#memoEditSvg{
+ position:absolute!important;
+ inset:0 auto auto 0!important;
+ width:100%!important;
+ overflow:visible!important;
+}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R65.1</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R66</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -987,7 +1024,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 <div id="driveUploadStatus" class="drive-upload-status"></div>
 <div id="memoEditInkWrap" class="memo-edit-ink-wrap"><div id="memoEditor" class="memo-editor" contenteditable="true"></div><svg id="memoEditSvg" class="memo-edit-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div class="memo-help">글자를 선택해 B/형광펜을 적용할 수 있습니다. 이미지 URL 삽입과 기존 S펜 필기 표시를 지원합니다.</div>
-<div class="memo-edit-ink-note">※ S펜 필기는 R65부터 가까운 글자 위치를 기준으로 저장됩니다.</div>
+<div class="memo-edit-ink-note">※ R66: View와 수정화면이 동일한 메모 캔버스 좌표를 사용합니다.</div>
 </div>
 <div id="editorSaveStatus" class="editor-save-status"></div>
 </div></div>
@@ -1000,7 +1037,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R65.1';
+const APP_VERSION='R66';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -2077,6 +2114,34 @@ function setViewHighlightOpacity(v){
 */
 
 
+
+/* ===== R66: 공통 캔버스 좌표 =====
+   새 필기는 1000px 논리 폭의 공통 메모 캔버스 좌표로 저장한다.
+   View/Edit 모두 동일 CSS이므로 폭 배율 하나만 사용한다.
+*/
+const R66_CANVAS_W=1000;
+function r66Box(el){
+ const r=el.getBoundingClientRect();
+ return {w:Math.max(1,el.clientWidth||r.width||1),h:Math.max(1,el.scrollHeight||r.height||1)};
+}
+function r66EventPoint(e,svg,el){
+ const r=svg.getBoundingClientRect(),b=r66Box(el),scale=R66_CANVAS_W/b.w;
+ return [
+   Math.round(Math.max(0,e.clientX-r.left)*scale*10)/10,
+   Math.round(Math.max(0,e.clientY-r.top)*scale*10)/10
+ ];
+}
+function r66Points(st,el){
+ if(st?.r66!==1)return null;
+ const b=r66Box(el),scale=b.w/R66_CANVAS_W;
+ return (st.p||[]).map(q=>[(Number(q[0])||0)*scale,(Number(q[1])||0)*scale]);
+}
+function makeR66Stroke(tool,pt){
+ return tool==='highlight'
+  ?{r66:1,t:'highlight',w:editorHighlightWidth,c:editorHighlightColor,o:editorHighlightOpacity,p:[pt]}
+  :{r66:1,t:'pen',w:editorPenWidth,c:editorPenColor,o:.92,p:[pt]};
+}
+
 /* ===== R65 텍스트 앵커 필기 =====
    획 시작점에서 가장 가까운 문자 위치를 찾아
    문자 offset + 문자 기준 상대 좌표로 저장한다.
@@ -2199,6 +2264,8 @@ function inkContentMetrics(textEl){
 }
 function strokePointsToPixels(st,metrics,currentEl){
  const pts=Array.isArray(st?.p)?st.p:[];
+ const r66=r66Points(st,currentEl);
+ if(r66)return r66;
  const anchored=anchorStrokePoints(st,currentEl);
  if(anchored)return anchored;
  const v4=v4PointsToPixels(st,metrics.w,currentEl);
@@ -2398,17 +2465,18 @@ function renderEditorInk(raw){
    }
    svg.appendChild(p);
  });
- editorPenData=JSON.stringify({v:5,coord:'text-anchor-offset',strokes:editorInkStrokes});
+ editorPenData=JSON.stringify({v:66,coord:'shared-canvas-1000',strokes:editorInkStrokes});
 }
 function editorInkPoint(e){
- const r=$('memoEditSvg').getBoundingClientRect();
- return [Math.max(0,e.clientX-r.left),Math.max(0,e.clientY-r.top)];
+ return r66EventPoint(e,$('memoEditSvg'),$('memoEditor'));
 }
 function eraseEditorInkAt(pt){
- const m=inkContentMetrics($('memoEditor')),curW=$('memoEditor').clientWidth;
- const px=pt[0],py=pt[1];let bi=-1,bd=Infinity;
+ const el=$('memoEditor'),b=r66Box(el),scale=b.w/R66_CANVAS_W;
+ const px=pt[0]*scale,py=pt[1]*scale;
+ const m=inkContentMetrics(el);
+ let bi=-1,bd=Infinity;
  editorInkStrokes.forEach((st,i)=>{
-   const q=strokePointsToPixels(st,{...m,w:curW},$('memoEditor'));
+   const q=strokePointsToPixels(st,m,el);
    for(let j=1;j<q.length;j++){
      const d=distanceToSegment(px,py,q[j-1][0],q[j-1][1],q[j][0],q[j][1]);
      if(d<bd){bd=d;bi=i}
@@ -2421,17 +2489,12 @@ function clearEditorInk(){if(editorInkStrokes.length&&confirm('이 카드의 필
 function editorScrollTop(){document.querySelector('.editor-scroll')?.scrollTo({top:0,behavior:'smooth'})}
 const memoEditSvg=$('memoEditSvg');
 memoEditSvg.addEventListener('pointerdown',e=>{if(e.pointerType!=='pen')return;e.preventDefault();e.stopPropagation();const pt=editorInkPoint(e);if(editorInkTool==='eraser'){eraseEditorInkAt(pt);return}if(editorInkTool!=='pen'&&editorInkTool!=='highlight')return;editorInkDrawing=true;editorInkPointerId=e.pointerId;const sm=inkV4Metrics($('memoEditor'));
- editorInkCurrent=makeAnchoredStroke(editorInkTool,pt);
+ editorInkCurrent=makeR66Stroke(editorInkTool,pt);
  editorInkStrokes.push(editorInkCurrent);renderEditorInk()});
 memoEditSvg.addEventListener('pointermove',e=>{if(!editorInkDrawing||e.pointerType!=='pen'||e.pointerId!==editorInkPointerId)return;e.preventDefault();const pt=editorInkPoint(e),a=editorInkCurrent.p;
- let np=pt;
- if(editorInkCurrent.anchor===1){
-   const ar=caretRectAt($('memoEditor'),editorInkCurrent.anchorOffset);
-   if(ar)np=[pt[0]-ar.x,pt[1]-ar.y];
- }
  const l=a[a.length-1];
- if(Math.hypot(np[0]-l[0],np[1]-l[1])<2)return;
- a.push([Math.round(np[0]*10)/10,Math.round(np[1]*10)/10]);renderEditorInk()});
+ if(Math.hypot(pt[0]-l[0],pt[1]-l[1])<2)return;
+ a.push(pt);renderEditorInk()});
 function finishEditorInk(e){if(!editorInkDrawing||e?.pointerType!=='pen')return;editorInkDrawing=false;editorInkPointerId=null;editorInkCurrent=null;renderEditorInk()}
 memoEditSvg.addEventListener('pointerup',finishEditorInk);memoEditSvg.addEventListener('pointercancel',finishEditorInk);
 
@@ -2852,7 +2915,7 @@ function openEdit(id){
     ])};
   });
   editorInkStrokes=loaded;
-  editorPenData=JSON.stringify({v:5,coord:'text-anchor-offset',strokes:editorInkStrokes});
+  editorPenData=JSON.stringify({v:66,coord:'shared-canvas-1000',strokes:editorInkStrokes});
   setEditorInkTool('scroll');
 
   editor.showModal();
@@ -2883,7 +2946,7 @@ async function saveCard(e){
     ko:$('ko').value.trim(),
     memo:getMemoHtml(),
     // 수정 저장 시 View의 S펜/형광 데이터를 절대 빈 값으로 덮지 않음
-    penData:JSON.stringify({v:5,coord:'text-anchor-offset',strokes:editorInkStrokes})
+    penData:JSON.stringify({v:66,coord:'shared-canvas-1000',strokes:editorInkStrokes})
   };
 
   if(!card.jp&&!card.reading&&!card.ko&&!plainMemoText(card.memo).trim()){
