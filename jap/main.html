@@ -897,7 +897,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 .select-summary{display:flex;align-items:center;gap:9px;font-weight:900}
 .select-count-circle{width:34px;height:34px;border:2px solid #cbd5e1;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:14px}
 .list-head-action{border:0;background:transparent;padding:9px 8px;font-weight:850;font-size:14px}
-.listItem{position:relative;transition:background .15s ease,border-color .15s ease,transform .12s ease;user-select:none;-webkit-user-select:none}
+.listItem{position:relative;touch-action:pan-y;transition:background .15s ease,border-color .15s ease,transform .12s ease;user-select:none;-webkit-user-select:none}
 .listItem.selectable{padding-left:52px}
 .list-check{display:none;position:absolute;left:14px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:2px solid #cbd5e1;border-radius:50%;background:#fff;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff}
 .list-screen.select-mode .list-check{display:flex}
@@ -913,7 +913,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="title">🇯🇵 일본어 · R67</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
+<header class="topbar"><div class="title">🇯🇵 일본어 · R67.1</div><div class="top-right"><button id="counter" class="counter-btn" onclick="openJump()">0 / 0</button><button class="icon-btn" onclick="toggleMenu()">☰</button></div></header>
 <main class="stage"><div class="track">
 <div id="prevPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
 <div id="nextPreview" class="swipe-preview hidden"><div class="preview-type"></div><div class="preview-no"></div><div class="preview-jp"></div></div>
@@ -1070,7 +1070,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(94vw,600px);max-height:90
 </div>
 
 <script>
-const APP_VERSION='R67';
+const APP_VERSION='R67.1';
 const API_URL='https://script.google.com/macros/s/AKfycbzlpcJM1op1U_yBTpy56Gmeycm2S5pAjBRA-UiIc7qr3Iv8pvKyWgf6Ti7i0vKXdV2W/exec';
 // Gemini 공유 대화 주소를 여기에 고정 입력하세요.
 const GEMINI_SHARE_URL='https://share.gemini.google/mqLQ1GumPdpM';
@@ -3056,6 +3056,7 @@ let selectedListIds=new Set();
 let listLongPressTimer=null;
 let listLongPressId='';
 let listLongPressTriggered=false;
+let listPressStartX=0,listPressStartY=0;
 
 function showList(){
  $('menu').classList.add('hidden');
@@ -3106,18 +3107,30 @@ function updateListSelectionUi(){
 function listPointerDown(e,id){
  if(e.pointerType==='pen')return;
  listLongPressTriggered=false;listLongPressId=String(id);
+ listPressStartX=e.clientX;listPressStartY=e.clientY;
  clearTimeout(listLongPressTimer);
  e.currentTarget.classList.add('longpress-ready');
  listLongPressTimer=setTimeout(()=>{
    listLongPressTriggered=true;
-   e.currentTarget.classList.remove('longpress-ready');
+   e.currentTarget?.classList.remove('longpress-ready');
    if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}
    enterListSelectMode(id);
- },650);
+ },600);
 }
-function listPointerCancel(e){clearTimeout(listLongPressTimer);e.currentTarget?.classList.remove('longpress-ready')}
+function listPointerMove(e){
+ if(!listLongPressTimer)return;
+ if(Math.hypot(e.clientX-listPressStartX,e.clientY-listPressStartY)>12){
+   clearTimeout(listLongPressTimer);listLongPressTimer=null;
+   e.currentTarget?.classList.remove('longpress-ready');
+ }
+}
+function listPointerCancel(e){
+ clearTimeout(listLongPressTimer);listLongPressTimer=null;
+ e.currentTarget?.classList.remove('longpress-ready');
+}
 function listPointerUp(e,id){
- clearTimeout(listLongPressTimer);e.currentTarget?.classList.remove('longpress-ready');
+ clearTimeout(listLongPressTimer);listLongPressTimer=null;
+ e.currentTarget?.classList.remove('longpress-ready');
  if(listLongPressTriggered){listLongPressTriggered=false;return}
  if(listSelectMode)toggleListSelection(id);else openCardFromList(id);
 }
@@ -3146,9 +3159,9 @@ function renderList(){
    const bg=isRemembered(c.id)?'background:#e5e7eb':isFavorite(c.id)?'background:#fff8dc':'';
    return `<div class="listItem selectable ${selected?'selected':''}" style="${bg}"
      onpointerdown="listPointerDown(event,'${esc(id)}')"
+     onpointermove="listPointerMove(event)"
      onpointerup="listPointerUp(event,'${esc(id)}')"
-     onpointercancel="listPointerCancel(event)"
-     onpointerleave="listPointerCancel(event)">
+     onpointercancel="listPointerCancel(event)">
      <span class="list-check"></span>
      <div class="listText">
        <b>${esc(c.jp)}</b><div>${esc(c.ko)}</div>
