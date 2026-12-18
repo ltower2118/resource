@@ -2632,7 +2632,7 @@ if(window.__r417ConfigLatest)window.__r417.updateConfig(window.__r417ConfigLates
   if(url.protocol==='file:'){
    if(forCmd&&(url.hostname||!/^\/[a-z]:\/(?:.*\/)?main\.html$/i.test(url.pathname)))throw Error('Windows 로컬 파일은 C: 또는 D: 등 드라이브의 main.html에서 실행하세요. 네트워크 경로라면 일반 웹 표출을 이용하거나 웹사이트 주소로 접속하세요.');
   }else if(!['https:','http:'].includes(url.protocol))throw Error('HTTP/HTTPS 웹사이트 또는 Windows에 저장된 main.html에서 설정창을 열어 주세요.');
-  url.searchParams.set('monitor','1');url.searchParams.set('v','R492');return url;
+  url.searchParams.set('monitor','1');url.searchParams.set('v','R492');if(new URLSearchParams(location.search).get('nativePlayer')==='1')url.searchParams.set('nativePlayer','1');return url;
  }
  function sourceInfo(){try{const u=target({id:'P001',pair:''});return u.protocol==='file:'?'현재 로컬 main.html을 사용합니다. 자동 실행 파일은 같은 PC에서 실행하고 HTML·config.js·shared.js 및 관련 파일의 위치를 유지하세요.':'현재 접속한 웹사이트의 main.html 주소를 자동으로 사용합니다. 별도 주소 입력은 필요 없습니다.';}catch(e){return e.message;}}
  function create(p,opt={}){
