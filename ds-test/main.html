@@ -2988,4 +2988,10 @@ html:fullscreen #closeWindow,body:fullscreen #closeWindow{display:none!important
 <script id="r635-window-close">
 (function(){const button=document.getElementById('closeWindow');button.addEventListener('click',()=>{window.close();setTimeout(()=>{if(!window.closed)alert('브라우저에서 창 닫기가 제한되었습니다. 탭 닫기 또는 PC의 Alt+F4를 이용하세요.');},250);});})();
 </script>
+<script id="r667-native-window">
+(function(){if(new URLSearchParams(location.search).get('nativePlayer')!=='1')return;
+let seq=0; function signal(action){document.title='LCD667-'+action+'-'+Date.now()+'-'+(++seq);}
+document.addEventListener('click',function(e){const b=e.target.closest('#full,#closeWindow');if(!b)return;e.preventDefault();e.stopImmediatePropagation();signal(b.id==='full'?'FULL':'CLOSE');},true);
+})();
+</script>
 </body></html>
